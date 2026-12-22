@@ -136,7 +136,7 @@ footer{border-top:1px solid var(--line);font-size:16px}footer .wrap{padding-top:
  <div id="hero">
   <canvas id="gl" aria-hidden="true"></canvas><canvas id="over" aria-hidden="true"></canvas>
   <h1 aria-label="Count the dashes. Post the speed."></h1>
-  <div class="post l"><svg class="sign" viewBox="0 0 100 100" role="img" aria-label="75 kilometres an hour"><circle cx="50" cy="50" r="49" fill="#fff"/><circle cx="50" cy="50" r="41" fill="none" stroke="#d90416" stroke-width="12"/><text x="50" y="66" text-anchor="middle" font-size="46" font-weight="750" fill="#0a1b28">75</text></svg>Posted all winter,<br>fog or no fog</div>
+  <div class="post l"><svg class="sign" viewBox="0 0 100 100" role="img" aria-label="75 kilometres an hour"><circle cx="50" cy="50" r="49" fill="#fff"/><circle cx="50" cy="50" r="41" fill="none" stroke="#d90416" stroke-width="12"/><text x="50" y="66" text-anchor="middle" font-size="46" font-weight="750" fill="#0a1b28">75</text></svg>Posted all winter, <br>fog or no fog</div>
   <div class="post r" id="right"><svg class="sign" viewBox="0 0 100 100" role="img" id="sign"></svg><span id="under"></span></div>
   <div class="illus">Drawn road, for illustration</div>
   <div id="reader"></div>
@@ -362,7 +362,7 @@ function make(){const road=esc($('#fRoad').value.trim()),limit=+$('#fLimit').val
  const s=share(site,limit,a,b),R=rowsFor(limit,c,off),low=R[R.length-1],c50=Math.ceil(50/c-1e-9),eye=Math.floor(EYE/c),ro=roster(site),far=R.filter(x=>x.n>eye),mk=far.map(x=>x.m+' m').join(', '),nfar=R.filter(x=>x.n+off>eye);
  $('#siteNote').textContent=s.n?`${s.n.toLocaleString('en-IN')} readings on these dates over four winters. Pick the nearest airport.`:'No readings on these dates: records cover November to February.';
  const hist=s.n?`At ${site} airport, ${p1(s.k/s.n)} of readings on these dates over the last four winters were too short for ${limit} km/h (${s.k.toLocaleString('en-IN')} of ${s.n.toLocaleString('en-IN')}).${s.miss?` ${s.miss} of the days in this order have no records here.`:''} The airport is not the road. It shows how often such fog comes to the area.`:'The bundled records do not cover these dates.';
- const tr=(hi)=>R.map((x,i)=>`<tr><td>${hi?String(x.day).replace(' or more',' या अधिक').replace(' to ',' से '):x.day}</td><td>${hi?String(x.night).replace(' or more',' या अधिक').replace(' to ',' से '):x.night}</td><td>${x.m} ${hi?'मी':'m'}</td><td>${x.v}${i?'':` <small>${hi?'(मौजूदा सीमा)':'(keep the order)'}</small>`}</td></tr>`).join('')+`<tr><td>${low.n-1} ${hi?'या कम':'or fewer'}</td><td>${low.n-1+off} ${hi?'या कम':'or fewer'}</td><td>&lt; ${low.m} ${hi?'मी':'m'}</td><td class="bad">${hi?'रोकें':'HOLD'}</td></tr>`;
+ const tr=(hi)=>R.map((x,i)=>`<tr><td>${hi?String(x.day).replace(' or more',' या अधिक').replace(' to ',' से '):x.day}</td><td>${hi?String(x.night).replace(' or more',' या अधिक').replace(' to ',' से '):x.night}</td><td>${x.m} ${hi?'मी':'m'}</td><td>${x.v}${i?'':` <small>${hi?'(कोई बदलाव नहीं)':'(no change)'}</small>`}</td></tr>`).join('')+`<tr><td>${low.n-1} ${hi?'या कम':'or fewer'}</td><td>${low.n-1+off} ${hi?'या कम':'or fewer'}</td><td>&lt; ${low.m} ${hi?'मी':'m'}</td><td class="bad">${hi?'रोकें':'HOLD'}</td></tr>`;
  $('#sheets').innerHTML=`
 <article class="sheet"><p class="stamp">DRAFT, for the authority to review. Not an order until signed.</p>
 <h3>Amendment to the winter speed limit</h3><p><b>${road}</b>, ${say(a)} to ${say(b)}</p>
