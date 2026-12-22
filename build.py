@@ -127,7 +127,7 @@ def watched(o):
 
 def rules():
     """Daylight readings only, because the card is not used at night. Every rule but the flat limits uses the same
-    local reading, 30 minutes old. A rule that stops traffic is always scored as safe, so `held` is reported beside it."""
+    local reading, 30 minutes old, and leaves 75 posted until the first daylight reading is in. A rule that stops traffic is always scored as safe, so `held` is reported beside it."""
     out = []
     for s in FULL:
         o, on = NOW[s], watched(NOW[s])
@@ -143,12 +143,14 @@ def rules():
                        ('card', lambda t: answer(was(t))), ('middle30', lambda t: min(answer(was(t)), 30) if was(t) < FOG else 75),
                        ('no_halt_rule', lambda t: answer(was(t), halt_rule=False)),
                        ('no_marker', lambda t: card.post(count(was(t)), False)), ('run', run)):
-            u, slow = score(x, f)
-            row['rules'][key] = {'unsafe': u, 'slowed': slow, 'held': sum(f(t) == card.HOLD for t, _ in fog) / len(fog)}
-        row['stale'] = {}
-        for mins in (30, 60, 90, 120):
-            back = dt.timedelta(minutes=mins)
-            row['stale'][str(mins)] = score([(t, m) for t, m in o.items() if day(t) and t - back in o], lambda t: answer(o[t - back]))[0]
+            g = f if key.startswith('flat') else (lambda t: f(t) if day(t - HALF) else 75)
+            u, slow = score(x, g)
+            row['rules'][key] = {'unsafe': u, 'slowed': slow, 'held': sum(g(t) == card.HOLD for t, _ in fog) / len(fog)}
+        row['running'] = score([(t, m) for t, m in x if day(t - HALF)], lambda t: answer(was(t)))[0]      # leaves out 07:00
+        ages = {str(n): dt.timedelta(minutes=n) for n in (30, 60, 90, 120)}
+        y = [(t, m) for t, m in o.items() if all(t - a in o for a in ages.values())]      # day and night: this tests age, not the card's hours
+        row['stale_fog'] = sum(m < FOG for _, m in y)
+        row['stale'] = {n: score(y, lambda t: answer(o[t - a]))[0] for n, a in ages.items()}
         allfog = [(t, m) for t, m in every if m < FOG]
         row['dark'] = sum(not day(t) for t, _ in allfog) / len(allfog)
         row['whole'] = {'fog': len(allfog), 'run': score(every, run)[0], 'flat30': score(every, lambda t: 30)[0]}
@@ -164,7 +166,7 @@ def rules():
 
 def misread(s, k, when, wobble=2):
     """The crew sees dashes and the marker out to k x the true distance, and miscounts by up to 2."""
-    o, x, rnd = NOW[s], [(t, m) for t, m in paired(s) if when(t)], random.Random(f'{s}{k}')
+    o, x, rnd = NOW[s], [(t, m) for t, m in paired(s) if when(t) and when(t - HALF)], random.Random(f'{s}{k}')
     said = {t: card.post(max(0, count(k * o[t - HALF]) + rnd.randint(-wobble, wobble)), k * o[t - HALF] >= FOG) for t, _ in x}
     return score(x, said.get)
 
@@ -214,9 +216,9 @@ if __name__ == '__main__':
         print(f'  {key:12}', ''.join(f"{pc(v['unsafe'])}/{pc(v['held'])}/{100 * v['slowed']:.1f}%".rjust(17) for v in (r['rules'][key] for r in R)))
     for mins in R[0]['stale']:
         print(f"  {mins + ' min old':12}", ''.join(pc(r['stale'][mins]).rjust(17) for r in R))
-    for key in ('fog', 'clear', 'watch_hours', 'halt_hours'):
+    for key in ('fog', 'clear', 'stale_fog', 'watch_hours', 'halt_hours'):
         print(f'  {key:12}', ''.join(f'{r[key]:.0f}'.rjust(17) for r in R))
-    for key in ('caught', 'near50', 'dark'):
+    for key in ('running', 'caught', 'near50', 'dark'):
         print(f'  {key:12}', ''.join(pc(r[key]).rjust(17) for r in R))
     print('  day + night ', ''.join(f"{pc(r['whole']['run'])} flat30 {pc(r['whole']['flat30'])}".rjust(17) for r in R))
     print('If the crew sees k x the true distance, counts off by up to 2: unsafe / clear readings slowed')

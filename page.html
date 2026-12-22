@@ -199,11 +199,11 @@ footer{border-top:1px solid var(--line);font-size:16px}footer .wrap{padding-top:
 <section id="proof"><div class="wrap">
  <div class="stack"><h2>Does it hold up?</h2>
  <p>We replayed four winters of airport visibility records, November to February, 2022-23 to 2025-26. A fog reading is one below 120 metres, the distance 75 km/h needs. Unsafe means the posted speed needs more road than the reading showed. By that definition today's 75 is unsafe in every fog reading.</p>
- <p>An airport stands in for the road. The local reading is the same airport sensor half an hour earlier, so it is the best case for a crew. <b>These tests do not test a person counting dashes.</b></p></div>
+ <p>An airport stands in for the road. The local reading is the same airport sensor half an hour earlier, so it is the best case for a crew. We chose the three answers and the watch hours after seeing these same winters, so none of this is a fresh test. <b>These tests do not test a person counting dashes.</b></p></div>
  <div class="fails gap" id="fails"></div>
 
  <div class="slab rise"><h3>Against simpler rules</h3>
-  <p class="muted">Daylight fog readings, 07:00 to 18:00. First figure: share given an unsafe speed. In brackets: share where the rule stops traffic. Stopping always scores as safe, so read the two together.</p>
+  <p class="muted">Daylight fog readings, 07:00 to 18:00. First figure: share given an unsafe speed. In brackets: share where the rule stops traffic. Stopping always scores as safe, so read the two together. No reading comes before 07:00, so 75 stays up for the first half hour of a foggy morning.</p>
   <div class="scroll"><table id="t2"></table></div>
   <p class="muted" id="n2" style="margin-top:12px"></p></div>
 
@@ -213,9 +213,9 @@ footer{border-top:1px solid var(--line);font-size:16px}footer .wrap{padding-top:
   <p class="muted" style="margin-top:12px">The last two columns count day and night together. Most fog readings come after dark, when this card is not used, so a flat 30 all winter is far safer overall. Its price is slowing every clear hour. A lower limit at night is the obvious partner for the card, and that is the authority's choice.</p></div>
 
  <div class="slab rise"><h3>How old can a reading be?</h3>
-  <p class="muted">Unsafe share in daylight fog, by the age of the reading.</p>
+  <p class="muted">Unsafe share by the age of the reading, day and night, because this tests the reading and not the card's hours.</p>
   <div class="scroll"><table id="t5"></table></div>
-  <p class="muted" style="margin-top:12px">So the card needs a reading every 30 minutes. The expressway is about 165 km long, or 330 km for both sides. At 40 km/h, six vehicles need about 83 minutes for one pass and twelve need about 41, before any stop or crash duty. Patrols cannot cover the whole road this way. A pilot should take about 15 km.</p></div>
+  <p class="muted" style="margin-top:12px">So the card needs a reading every 30 minutes. The expressway is about 165 km long, or 330 km for both sides. At 40 km/h, six vehicles need about 83 minutes for one pass and twelve need about 41, before any stop or crash duty. Patrols cannot cover the whole road this way. A pilot should take about 15 km and six bays.</p></div>
 
  <div class="slab rise"><h3>If the crew misjudges the distance</h3>
   <p class="muted">Unsafe share, then the share of clear readings slowed. Counts also wobble by up to two dashes. Faint paint may read short, which is the safe side. Bright paint may read long, above all at night.</p>
@@ -346,7 +346,7 @@ function rowsFor(limit,c,halt){const mk=Math.ceil(need(limit)-1e-9),a=dashes(hal
  if(halt)return[top,{lo:a,m:Math.round(a*c*10)/10,v:40},{lo:0,up:a-1,v:0}];
  return[top,{lo:a,m:Math.round(a*c*10)/10,v:40},...(b<a?[{lo:b,up:a-1,m:Math.round(b*c*10)/10,v:30}]:[]),{lo:0,up:b-1,v:0}]}
 const what=r=>r.mk?`The ${r.mk} m marker`:!r.lo?`${r.up} dashes or fewer`:r.up?(r.up>r.lo?`${r.lo} to ${r.up} dashes`:`${r.lo} dashes`):`No marker, but ${r.lo} dashes or more`;
-$('#cardtab').innerHTML=`<thead><tr><th>What the crew can see<br>(nearest dash not counted)</th><th>Seen, at<br>least</th><th>What to<br>post</th></tr></thead><tbody>${rowsFor(75,9,true).map((x,i)=>`<tr><td class="big">${what(x)}</td><td>${x.m?x.m+' m':'unproven'}</td><td class="big ${x.v?'':'bad'}">${x.v||'Halt rule'} <small class="muted" style="font-weight:400;font-size:16px">${i?x.v?'km/h':'':'keep the order'}</small></td></tr>`).join('')}</tbody>`;
+$('#cardtab').innerHTML=`<thead><tr><th>What the crew can see<br>(nearest dash not counted)</th><th>Seen, at<br>least</th><th>What to<br>post</th></tr></thead><tbody>${rowsFor(75,9,true).map((x,i)=>`<tr><td class="big">${what(x)}</td><td>${x.m?x.m+' m':'not proved'}</td><td class="big ${x.v?'':'bad'}">${x.v||'Halt rule'} <small class="muted" style="font-weight:400;font-size:16px">${i?x.v?'km/h':'':'keep the order'}</small></td></tr>`).join('')}</tbody>`;
 {let g='<rect x="150" y="6" width="180" height="238" rx="6" fill="#4a5a67"/><rect x="156" y="6" width="4" height="238" fill="#fff"/>';
  const y=m=>226-m*3.85;for(let i=0;i<7;i++){const a=9*i-2;g+=`<rect x="237" y="${y(a+3)}" width="7" height="${3*3.85}" fill="${i?'#c8f400':'#fff'}"/>`;
   g+=i?`<text x="262" y="${y(a+1.5)+6}" fill="#fff" style="fill:#fff" font-weight="700" font-size="18">${i}</text>`:''}
@@ -368,7 +368,7 @@ function make(){const road=esc($('#fRoad').value.trim()),limit=+$('#fLimit').val
  $('#siteNote').textContent=s.n?`${s.n.toLocaleString('en-IN')} readings on these dates over four winters. Pick the nearest airport.`:'No readings on these dates: records cover November to February.';
  const hist=s.n?`At ${site} airport, ${p1(s.k/s.n)} of readings on these dates over the last four winters were too short for ${limit} km/h (${s.k.toLocaleString('en-IN')} of ${s.n.toLocaleString('en-IN')}).${s.miss?` ${s.miss} of the days in this order have no records here.`:''} The airport is not the road. It shows how often such fog comes to the area.`:'The bundled records do not cover these dates.';
  const whatHi=r=>r.mk?`${r.mk} मी वाला निशान`:!r.lo?`${r.up} या कम धारियाँ`:r.up?(r.up>r.lo?`${r.lo} से ${r.up} धारियाँ`:`${r.lo} धारियाँ`):`निशान नहीं, पर ${r.lo} या अधिक धारियाँ`;
- const tr=hi=>R.map((x,i)=>`<tr><td>${hi?whatHi(x):what(x)}</td><td>${x.m?`${x.m} ${hi?'मी':'m'}`:hi?'पुष्टि नहीं':'not confirmed'}</td><td class="${x.v?'':'bad'}">${x.v||(hi?'रोकें':'HALT')}${i?'':` <small>${hi?'(कोई बदलाव नहीं)':'(no change)'}</small>`}</td></tr>`).join('');
+ const tr=hi=>R.map((x,i)=>`<tr><td>${hi?whatHi(x):what(x)}</td><td>${x.m?`${x.m} ${hi?'मी':'m'}`:hi?'पुष्टि नहीं':'not proved'}</td><td class="${x.v?'':'bad'}">${x.v||(hi?'रोकें':'HALT')}${i?'':` <small>${hi?'(कोई बदलाव नहीं)':'(no change)'}</small>`}</td></tr>`).join('');
  $('#sheets').innerHTML=`
 <article class="sheet"><p class="stamp">DRAFT, for the authority to review. Not an order until signed.</p>
 <h3>Amendment to the winter speed limit</h3><p><b>${road}</b>, ${say(a)} to ${say(b)}</p>
@@ -407,7 +407,7 @@ const tab=(id,h,r)=>$(id).innerHTML=`<thead><tr>${h.map(x=>`<th>${x}</th>`).join
 const two=x=>`${pc(x[0])} <span class="muted">/ ${p1(x[1])}</span>`,held=x=>`${pc(x.unsafe)} <span class="muted">(${pc(x.held)})</span>`;
 tab('#t2',['Rule',...R2.map(r=>`${r.site}, ${r.fog} readings`),'Clear readings slowed'],[['flat60','Flat 60 all winter'],['flat30','Flat 30 all winter'],['halt75','75, and stop traffic below 50 m'],['five','Our first card: five speeds, no halt rule'],['five_halt','Our first card with the halt rule'],['card','The card, every 30 minutes, all daylight'],['no_halt_rule','The card on a road with no halt rule'],['run','The card in its watch hours, 75 otherwise']].map(([k,t])=>[k==='card'||k==='run'?`<b>${t}</b>`:t,...R2.map(r=>held(r.rules[k])),k.startsWith('flat')?'100%':rng1(R2.map(r=>r.rules[k].slowed))]));
 document.querySelectorAll('#t2 tbody tr').forEach((r,i)=>r.classList.toggle('me',i===5||i===7));
-$('#n2').textContent=`We dropped our five-speed card because these three answers were safer at every site. It gives up the 50 and 60 rows, so traffic in lighter fog moves slower. Posting 30 instead of 40 in the middle row scores the same here, so the 40 rests on the IRC stopping distance, not on this test. ${rng(R2.map(r=>r.near50))} of these fog readings are 48 m, two metres under the halt line, so the share of traffic stopped depends heavily on that line. Without the 120 m marker the card slows every clear reading. In its watch hours only, the card is less safe by day than a flat 30 at ${R2.filter(r=>r.rules.run.unsafe>r.rules.flat30.unsafe).map(r=>r.site).join(', ')}.`;
+$('#n2').textContent=`We dropped our five-speed card because these three answers were slightly safer at every site. It gives up the 50 and 60 rows, so traffic in lighter fog moves slower. Posting 30 instead of 40 in the middle row scores the same here, so the 40 rests on the IRC stopping distance, not on this test. ${rng(R2.map(r=>r.near50))} of these fog readings are 48 m, two metres under the halt line, so the share of traffic stopped depends heavily on that line. Without the 120 m marker every clear reading is slowed to 40. From 07:30, once readings are running, the card's unsafe share is ${rng(R2.map(r=>r.running))}. In its watch hours only, the card is less safe by day than a flat 30 at ${R2.filter(r=>r.rules.run.unsafe>r.rules.flat30.unsafe).map(r=>r.site).join(', ')}.`;
 tab('#t3',['Site','Day: reads half','Day: reads true','Day: reads 1.3 times','Day: reads 1.6 times','Night: reads true','Night: reads 1.6 times'],D.misreads.map(r=>[r.site,...['0.5','1','1.3','1.6'].map(k=>two(r.day[k])),...['1','1.6'].map(k=>two(r.night[k]))]));
 tab('#t4',['Site','Daylight fog readings watched','Watch hours a winter','Halt hours in the watch, a winter','Fog readings at night','Day and night, card: unsafe','Day and night, flat 30: unsafe'],R2.map(r=>[r.site,pc(r.caught),Math.round(r.watch_hours),Math.round(r.halt_hours),pc(r.dark),`<span class="bad">${pc(r.whole.run)}</span>`,pc(r.whole.flat30)]));
 tab('#t5',['Site','30 minutes','60 minutes','90 minutes','120 minutes'],R2.map(r=>[r.site,...['30','60','90','120'].map(k=>pc(r.stale[k]))]));

@@ -31,31 +31,31 @@ Then open `index.html` in a browser. It is already built, so you can also open i
 
 - **Skip the nearest dash.** If you count it, six dashes can mean only 48 m. If you skip it, six whole dashes always mean at least 54 m.
 - **Count only when stopped**, at a surveyed counting bay behind protection. At 40 km/h a vehicle passes more than one dash a second, so a moving crew can count too many. The rule above does not hold for a moving vehicle.
-- **Each bay needs a marker 120 m ahead.** Without one the card can still call 40 or a halt, but it never keeps the full limit, so it slows every clear reading.
+- **Each bay needs a marker 120 m ahead.** Without one the card can still call 40 or a halt, but it never keeps the full limit, so every clear reading taken there is slowed to 40.
 - **Why count at all, if there is a marker?** Two posts, at 50 and 120 m, would do the same job at a surveyed bay. The dashes are the half that is already on the road.
 - **Nine metres is a default.** It is the IRC:35-2015 standard (3 m mark, 6 m gap), not a survey of any road. Count dashes between two distance stones in clear weather and enter the result.
 - **No halt rule on your road?** Untick the box in the order form. The card then posts 40 at five dashes or more, 30 at four, and stops traffic only at three or fewer.
 
 ## What we measured
 
-We replayed airport visibility records from November to February, winters 2022-23 to 2025-26. An airport stands in for the road. A fog reading is one below 120 m, the distance 75 km/h needs, so by definition today's 75 is unsafe in every one. "Unsafe" means the posted speed needs more road than the reading showed. The local reading is the same airport sensor 30 minutes earlier, which is the best case for a crew, and it gets the highest count the distance allows. None of this tests dash counting.
+We replayed airport visibility records from November to February, winters 2022-23 to 2025-26. An airport stands in for the road. A fog reading is one below 120 m, the distance 75 km/h needs, so by definition today's 75 is unsafe in every one. "Unsafe" means the posted speed needs more road than the reading showed. The local reading is the same airport sensor 30 minutes earlier, which is the best case for a crew, and it gets the highest count the distance allows. None of this tests dash counting. We chose the three answers and the watch hours after seeing these same winters, so none of this is a fresh test.
 
-**Against simpler rules.** Daylight fog readings, 07:00 to 18:00. First figure: share given an unsafe speed. In brackets: share where the rule stops traffic. Stopping always scores as safe, so read the two together.
+**Against simpler rules.** Daylight fog readings, 07:00 to 18:00. First figure: share given an unsafe speed. In brackets: share where the rule stops traffic. Stopping always scores as safe, so read the two together. No reading comes before 07:00, so 75 stays up for the first half hour of a foggy morning. From 07:30, with a reading every 30 minutes, the unsafe share is 1 to 18%.
 
 | Rule | Delhi (285) | Lucknow (278) | Amritsar (845) | Varanasi (269) | Patna (105) | Clear readings slowed |
 |---|---|---|---|---|---|---|
 | Flat 60 all winter | 64% (0%) | 76% (0%) | 82% (0%) | 82% (0%) | 42% (0%) | 100% |
 | Flat 30 all winter | 21% (0%) | 14% (0%) | 52% (0%) | 26% (0%) | 0% (0%) | 100% |
-| 75, and stop traffic below 50 m | 28% (72%) | 17% (83%) | 12% (88%) | 11% (89%) | 58% (42%) | 0.0 to 0.5% |
-| Our first card: five speeds, no halt rule | 10% (25%) | 8% (16%) | 7% (59%) | 8% (34%) | 31% (0%) | 0.3 to 1.4% |
-| Our first card with the halt rule | 9% (72%) | 6% (83%) | 5% (88%) | 6% (89%) | 31% (42%) | 0.3 to 1.4% |
-| **The card, every 30 minutes, all daylight** | 6% (72%) | 3% (83%) | 4% (88%) | 4% (89%) | 20% (42%) | 0.3 to 1.4% |
-| The card on a road with no halt rule | 7% (25%) | 5% (16%) | 5% (59%) | 6% (34%) | 20% (0%) | 0.3 to 1.4% |
-| The card with no 120 m marker | 1% (72%) | 0% (83%) | 0% (88%) | 0% (89%) | 0% (42%) | 100% |
+| 75, and stop traffic below 50 m | 39% (61%) | 30% (70%) | 23% (77%) | 25% (75%) | 61% (39%) | 0.0 to 0.5% |
+| Our first card: five speeds, no halt rule | 24% (21%) | 24% (14%) | 18% (52%) | 21% (28%) | 38% (0%) | 0.3 to 1.4% |
+| Our first card with the halt rule | 23% (61%) | 23% (70%) | 16% (77%) | 20% (75%) | 38% (39%) | 0.3 to 1.4% |
+| **The card, every 30 minutes, all daylight** | 21% (61%) | 21% (70%) | 15% (77%) | 19% (75%) | 30% (39%) | 0.3 to 1.4% |
+| The card on a road with no halt rule | 22% (21%) | 22% (14%) | 16% (52%) | 20% (28%) | 30% (0%) | 0.3 to 1.4% |
+| The card with no 120 m marker | 19% (61%) | 20% (70%) | 12% (77%) | 17% (75%) | 15% (39%) | 95.6 to 96.3% |
 | **The card in its watch hours, 75 otherwise** | 28% (58%) | 26% (65%) | 29% (65%) | 23% (71%) | 34% (35%) | 0.3 to 1.1% |
 
-- **We dropped our first card.** It gave five speeds from a longer count. These three answers were safer at every site. The price is speed: lighter fog gets 40 where the old card allowed 50 or 60.
-- **The reported halt rule alone is not enough.** With 75 above 50 m, it leaves 11 to 58% unsafe.
+- **We dropped our first card.** It gave five speeds from a longer count. These three answers were slightly safer at every site. The price is speed: lighter fog gets 40 where the old card allowed 50 or 60.
+- **The reported halt rule alone is not enough.** With 75 above 50 m, it leaves 23 to 61% unsafe. The card is safer at every site.
 - **In its watch hours only, the card is less safe by day than a flat 30 at Delhi, Lucknow and Patna.** What it wins is not slowing the whole winter.
 - **It stops a lot of traffic.** 30 to 62% of these fog readings are 48 m, two metres under the halt line, so that share depends heavily on the line.
 - **The 40 rests on the IRC distance, not on this test.** Posting 30 in the middle row scores the same.
@@ -72,15 +72,15 @@ We replayed airport visibility records from November to February, winters 2022-2
 
 Day and night together, a flat 30 all winter is far safer than this card, because the card does nothing after dark. A lower limit at night is the obvious partner, and that is the authority's choice.
 
-**How old can a reading be?** Unsafe share in daylight fog, by the age of the reading.
+**How old can a reading be?** Unsafe share by the age of the reading, day and night, because this tests the reading and not the card's hours.
 
-| Site | 30 min | 60 min | 90 min | 120 min |
-|---|---|---|---|---|
-| Delhi | 6% | 13% | 20% | 27% |
-| Lucknow | 3% | 6% | 10% | 14% |
-| Amritsar | 4% | 7% | 10% | 12% |
-| Varanasi | 4% | 7% | 11% | 15% |
-| Patna | 20% | 41% | 53% | 64% |
+| Site | 30 min | 60 min | 90 min | 120 min | Fog readings |
+|---|---|---|---|---|---|
+| Delhi | 12% | 24% | 34% | 44% | 702 |
+| Lucknow | 9% | 17% | 26% | 33% | 716 |
+| Amritsar | 8% | 15% | 21% | 26% | 2194 |
+| Varanasi | 10% | 17% | 24% | 31% | 354 |
+| Patna | 21% | 41% | 56% | 67% | 198 |
 
 **Why a distant weather feed is not enough.** The same card fed by another airport, day and night. We tried every bundled airport as the feed for every other. Each feed is scored on the readings it shares with the site.
 
@@ -98,8 +98,8 @@ Delhi's second airport, 9 km away, had too few fog readings to score. This shows
 
 ## Where it fails
 
-- **At night.** Bright paint can be seen past a dark vehicle, so a count could read too far. If night readings ran 1.6 times too far, 25 to 87% of fog readings would get an unsafe speed. The 1.6 is an assumption. The card is not used from 18:00 to 07:00.
-- **If daylight counts read too far.** At 1.3 times the true distance, 12 to 58% of daylight fog readings get an unsafe speed.
+- **At night.** Bright paint can be seen past a dark vehicle, so a count could read too far. If night readings ran 1.6 times too far, 25 to 87% of night fog readings would get an unsafe speed. The 1.6 is an assumption. The card is not used from 18:00 to 07:00.
+- **If daylight counts read too far.** At 1.3 times the true distance, 11 to 54% of daylight fog readings get an unsafe speed.
 - **From a moving vehicle.** The count can read high. It must be made when stopped.
 - **In rain.** The card does not apply. It was not designed or tested for rain or spray.
 - **On rural roads with faded or missing lines, and on ramps and junctions.** There is nothing reliable to count. The card is for marked, divided highways.
@@ -114,7 +114,7 @@ We make no estimate of lives saved.
 The patrol crews and control room of the road operator run it, under an order from the road authority. For the Yamuna Expressway those are Jaypee Infratech and YEIDA. Neither has seen or approved this.
 
 - **Coverage.** The expressway is about 165 km, or 330 km for both sides. At 40 km/h, six vehicles need about 83 minutes for one pass and twelve need about 41, before any stop or crash duty. Six is the number reported in 2023, with orders to double it. Patrols cannot give the whole road a reading every 30 minutes.
-- **So the pilot is about 15 km**, both sides. Two vehicles share the 30 km loop. That is about 23 minutes of driving at 40 km/h in each half hour, which leaves about 7 for stops. In thick fog they will be slower, so the pilot logs the real interval.
+- **So the pilot is about 15 km**, both sides. Two vehicles share the 30 km loop. That is about 23 minutes of driving at 40 km/h in each half hour, which leaves about 7 for stops, or three two-minute stops a vehicle. That is six bays. In thick fog they will be slower, so the pilot logs the real interval.
 - **Crew.** Two people a vehicle: one drives, one counts. The watch ran 161 to 217 hours a winter in our replay, so about 640 to 870 person-hours.
 - **Things.** A surveyed safe stopping place and a 120 m marker for each bay, printing, flip boards where there is no electronic sign, and lane paint upkeep. We quote no rupee figure because we have no sourced one.
 - **The pilot** compares readings with a measured distance or a visibility meter, by day and at night. For night it also tries counting reflective roadside posts, as Virginia researchers did in the 1970s.
