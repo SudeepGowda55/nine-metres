@@ -2,7 +2,10 @@
 
 The Yamuna Expressway fog limit is one number for the season. Nine Metres is a printed card that lets a patrol crew stop, look and count lane dashes to six, then tell the control room one of three things: keep the limit, post 40, or stop traffic. It needs no sensor and no phone app.
 
+Fog and mist crashes killed 17,015 people in India in 2025, says the road ministry ([Road Accidents in India 2025](https://morth.gov.in/backend/documents/uploaded/Road%20Accidents%20in%20India%202025.pdf), Table 3.8). The Yamuna Expressway authority was [reported in December 2025](https://indianmasterminds.com/news/yamuna-expressway-fog-safety-vehicle-halt-supreme-court-169113) as stopping vehicles when visibility falls below 50 metres. None of the reports we read says how a crew should check that. We have press reports, not the order texts, and we do not know if the rule applies again this winter.
+
 - Live page: https://nine-metres.vercel.app
+- Demo video, under two minutes: https://github.com/SudeepGowda55/nine-metres/blob/main/docs/nine-metres-demo.mp4
 - Code: https://github.com/SudeepGowda55/nine-metres
 
 Entry for the Road Safety Innovation Challenge and Hackathon 2027 (IIT Madras). Theme: Safer Speeds on Rural Roads and Highways. First place to use it: the Yamuna Expressway, Greater Noida to Agra.
@@ -151,4 +154,4 @@ The code uses only the Python standard library and plain web code. The product u
 - `page.html`: the page source. `index.html` is the built page with data and font inside
 - `og.png`: the link preview picture, taken from the page by `docs/render.js`
 - `submission/`: idea document, deck and a sample printed order
-- `docs/`: source of the two documents. Rebuilding those PDFs needs Playwright. Running the project does not
+- `docs/`: the demo video and the source of the two documents. Rebuilding those PDFs needs Playwright. Running the project does not
