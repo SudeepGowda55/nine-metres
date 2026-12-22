@@ -2,7 +2,12 @@
 
 The Yamuna Expressway fog limit is one number for the season. Nine Metres is a printed card that lets a patrol crew stop, look and count lane dashes to six, then tell the control room one of three things: keep the limit, post 40, or stop traffic. It needs no sensor and no phone app.
 
+- Live page: https://nine-metres.vercel.app
+- Code: https://github.com/SudeepGowda55/nine-metres
+
 Entry for the Road Safety Innovation Challenge and Hackathon 2027 (IIT Madras). Theme: Safer Speeds on Rural Roads and Highways. First place to use it: the Yamuna Expressway, Greater Noida to Agra.
+
+**Read every 30 minutes in daylight, the card is safer than the 50 m halt rule alone at all five airports we replayed, and it slows 0.3 to 1.4% of clear readings, against 100% for a flat 30 all winter.** That is a replay of four winters of airport records. In its shorter watch hours it is less safe by day than a flat 30 at three of the five, and than the halt rule read all day at Amritsar.
 
 **Nobody has yet tested a person counting dashes in real fog for this project.** Software cannot prove that step. It is the first job of a pilot. **Version one is for daylight only**, and 47 to 65% of the fog readings we tested came at night.
 
@@ -54,8 +59,8 @@ We replayed airport visibility records from November to February, winters 2022-2
 | The card with no 120 m marker | 19% (61%) | 20% (70%) | 12% (77%) | 17% (75%) | 15% (39%) | 95.6 to 96.3% |
 | **The card in its watch hours, 75 otherwise** | 28% (58%) | 26% (65%) | 29% (65%) | 23% (71%) | 34% (35%) | 0.3 to 1.1% |
 
-- **We dropped our first card.** It gave five speeds from a longer count. These three answers were slightly safer at every site. The price is speed: lighter fog gets 40 where the old card allowed 50 or 60.
-- **The reported halt rule alone is not enough.** With 75 above 50 m, it leaves 23 to 61% unsafe. The card is safer at every site.
+- **Read every 30 minutes, the card is safer than the reported halt rule alone at every site.** With 75 above 50 m, that rule leaves 23 to 61% unsafe. The card leaves 15 to 30%. In its watch hours only, it falls behind at Amritsar: 29% against 23%.
+- **Three answers were slightly safer than our first card's five speeds at every site,** so we dropped the first card. The price is speed: lighter fog gets 40 where the old card allowed 50 or 60.
 - **In its watch hours only, the card is less safe by day than a flat 30 at Delhi, Lucknow and Patna.** What it wins is not slowing the whole winter.
 - **It stops a lot of traffic.** 30 to 62% of these fog readings are 48 m, two metres under the halt line, so that share depends heavily on the line.
 - **The 40 rests on the IRC distance, not on this test.** Posting 30 in the middle row scores the same.
@@ -82,7 +87,7 @@ Day and night together, a flat 30 all winter is far safer than this card, becaus
 | Varanasi | 10% | 17% | 24% | 31% | 354 |
 | Patna | 21% | 41% | 56% | 67% | 198 |
 
-**Why a distant weather feed is not enough.** The same card fed by another airport, day and night. We tried every bundled airport as the feed for every other. Each feed is scored on the readings it shares with the site.
+**A local reading was safer than every distant airport feed we tried.** The same card fed by another airport, day and night. We tried every bundled airport as the feed for every other. Each feed is scored on the readings it shares with the site.
 
 | Site | Nearest feed that could be scored | Nearest: unsafe | Best | Median | Worst | Local reading | Fog readings (nearest feed) |
 |---|---|---|---|---|---|---|---|
@@ -136,7 +141,7 @@ The expressway authority lists a meteorological system, and the firm behind the 
 
 Speeds between the IRC rows are linear, and distances are rounded up to whole dashes. The other sources, including the press reports on the 50 m rule and two other fog-speed entries, are listed in `submission/idea.pdf`.
 
-The code uses only the Python standard library and plain web code. The product uses no AI model. An AI assistant helped with research, code and drafting.
+The code uses only the Python standard library and plain web code. The product uses no AI model. An AI assistant did most of the research, code and drafting, under the entrant's direction.
 
 ## Files
 
@@ -144,5 +149,6 @@ The code uses only the Python standard library and plain web code. The product u
 - `build.py`: the backtests and the page builder
 - `selfcheck.py`: the check of the core calculation
 - `page.html`: the page source. `index.html` is the built page with data and font inside
+- `og.png`: the link preview picture, taken from the page by `docs/render.js`
 - `submission/`: idea document, deck and a sample printed order
 - `docs/`: source of the two documents. Rebuilding those PDFs needs Playwright. Running the project does not
