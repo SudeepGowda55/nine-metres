@@ -114,7 +114,7 @@ footer{border-top:1px solid var(--line);font-size:16px}footer .wrap{padding-top:
 @media(max-width:820px){
  header{flex-wrap:wrap;padding-bottom:18px;gap:2px 16px}nav a{font-size:16px}
  #hero h1{top:104px}.make{grid-template-columns:1fr}form{position:static}
- .post{bottom:auto;top:212px;width:88px}.post br{display:none}.post.l{left:16vw}.post.r{right:16vw}.illus{display:none}#says{align-items:start;min-height:84px}.sheet::before{font-size:26px}
+ .post{bottom:auto;top:212px;width:88px}.post br{display:none}.post.l{left:16vw}.post.r{right:16vw}.illus{display:none}#says{align-items:start;min-height:84px}.sheet::before{font-size:26px}.sheet{overflow-x:auto}
 }
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.rise{opacity:1;transform:none}html{scroll-behavior:auto}#pin{height:auto}}
 @page{size:A4;margin:14mm}@page five{size:A5;margin:8mm}
@@ -346,7 +346,7 @@ function rowsFor(limit,c,halt){const mk=Math.ceil(need(limit)-1e-9),a=dashes(hal
  if(halt)return[top,{lo:a,m:Math.round(a*c*10)/10,v:40},{lo:0,up:a-1,v:0}];
  return[top,{lo:a,m:Math.round(a*c*10)/10,v:40},...(b<a?[{lo:b,up:a-1,m:Math.round(b*c*10)/10,v:30}]:[]),{lo:0,up:b-1,v:0}]}
 const what=r=>r.mk?`The ${r.mk} m marker`:!r.lo?`${r.up} dashes or fewer`:r.up?(r.up>r.lo?`${r.lo} to ${r.up} dashes`:`${r.lo} dashes`):`No marker, but ${r.lo} dashes or more`;
-$('#cardtab').innerHTML=`<thead><tr><th>What the crew can see<br>(nearest dash not counted)</th><th>Seen, at<br>least</th><th>What to<br>post</th></tr></thead><tbody>${rowsFor(75,9,true).map((x,i)=>`<tr><td class="big">${what(x)}</td><td>${x.m?x.m+' m':'not 50 m'}</td><td class="big ${x.v?'':'bad'}">${x.v||'Halt rule'} <small class="muted" style="font-weight:400;font-size:16px">${i?x.v?'km/h':'':'keep the order'}</small></td></tr>`).join('')}</tbody>`;
+$('#cardtab').innerHTML=`<thead><tr><th>What the crew can see<br>(nearest dash not counted)</th><th>Seen, at<br>least</th><th>What to<br>post</th></tr></thead><tbody>${rowsFor(75,9,true).map((x,i)=>`<tr><td class="big">${what(x)}</td><td>${x.m?x.m+' m':'unproven'}</td><td class="big ${x.v?'':'bad'}">${x.v||'Halt rule'} <small class="muted" style="font-weight:400;font-size:16px">${i?x.v?'km/h':'':'keep the order'}</small></td></tr>`).join('')}</tbody>`;
 {let g='<rect x="150" y="6" width="180" height="238" rx="6" fill="#4a5a67"/><rect x="156" y="6" width="4" height="238" fill="#fff"/>';
  const y=m=>226-m*3.85;for(let i=0;i<7;i++){const a=9*i-2;g+=`<rect x="237" y="${y(a+3)}" width="7" height="${3*3.85}" fill="${i?'#c8f400':'#fff'}"/>`;
   g+=i?`<text x="262" y="${y(a+1.5)+6}" fill="#fff" style="fill:#fff" font-weight="700" font-size="18">${i}</text>`:''}
