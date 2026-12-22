@@ -187,7 +187,7 @@ def night_of(code, day, first, last):
 
 if __name__ == '__main__':
     results = {
-        'card': card.rows(), 'fog_below_m': FOG,
+        'card': card.rows(), 'stop': card.STOP, 'fog_below_m': FOG,
         'readings': {NAMES[s]: len(o) for s, o in NOW.items()},
         'values': dict(Counter(round(m) for s in FULL for m in NOW[s].values() if m < FOG).most_common()),
         'test1': test1(), 'test2': test2(), 'test3': test3(), 'test4': test4(),

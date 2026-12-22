@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nine Metres: count the dashes, post the speed</title>
+<meta name="description" content="Fog speed limits in India are fixed for the season. Nine Metres lets a highway patrol turn the lane dashes it can see into the speed to post, with no sensor and no phone app.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a1b28'/%3E%3Cpath d='M16 27v-6M16 17v-4M16 10V8' stroke='%23c8f400' stroke-width='4'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Anek;src:url(data:font/woff2;base64,__FONT__) format("woff2");font-weight:100 800;font-stretch:75% 125%}
+:root{--fog:#f1f6f9;--ink:#0a1b28;--soft:#44596a;--line:#c9d7e0;--vest:#c8f400;--red:#d90416;--local:#1257d6;--feed:#d9480f;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font:400 18px/1.5 Anek,sans-serif;color:var(--ink);background:var(--fog);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-stretch:82%;font-weight:750;line-height:1.02;letter-spacing:-.015em;text-wrap:balance}
+h2{font-size:clamp(34px,4.6vw,60px)}h3{font-size:24px;line-height:1.15}
+p{max-width:66ch;text-wrap:pretty}a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--local);outline-offset:3px;border-radius:4px}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--soft)}
+
+header{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px clamp(16px,3vw,40px);background:linear-gradient(var(--fog),#f1f6f9d9 70%,#f1f6f900)}
+.mark{display:flex;align-items:center;gap:10px;font-weight:750;font-stretch:82%;font-size:23px;text-decoration:none;white-space:nowrap}
+.mark i{display:block;width:6px;height:26px;background:linear-gradient(var(--ink) 0 33%,transparent 33% 66%,var(--ink) 66%)}
+body.dk header{background:linear-gradient(#0a1b28,#0a1b28d9 70%,#0a1b2800);color:#eef6fb}body.dk .mark i{background:linear-gradient(#eef6fb 0 33%,transparent 33% 66%,#eef6fb 66%)}body.dk nav a:is(:hover,[aria-current]){color:#eef6fb}
+nav{display:flex;gap:clamp(12px,2.2vw,30px)}
+nav a{text-decoration:none;font-weight:550;font-size:17px;padding:4px 0;background:linear-gradient(var(--vest),var(--vest)) 0 100%/0 9px no-repeat;transition:background-size .35s var(--ease)}
+nav a:hover,nav a[aria-current]{background-size:100% 5px}
+
+main>section{display:none}main>section.on{display:block}
+#bank{position:fixed;inset:-20% -60%;z-index:30;pointer-events:none;opacity:0;background:radial-gradient(closest-side,#fff 40%,#fff0) 0 20%/46% 80%,radial-gradient(closest-side,#fff 45%,#fff0) 40% 70%/50% 90%,radial-gradient(closest-side,#fff 40%,#fff0) 90% 30%/52% 85%,radial-gradient(closest-side,#eaf2f7 50%,#eaf2f700) 60% 0/60% 70%;background-repeat:no-repeat}
+#bank.go{animation:bank .9s ease-in-out}
+@keyframes bank{0%{opacity:0;transform:translateX(-40%) scale(1.1)}45%,60%{opacity:1;transform:translateX(0) scale(1.6)}100%{opacity:0;transform:translateX(30%) scale(1.2)}}
+
+/* road */
+#hero{position:relative;height:100svh;min-height:680px;overflow:hidden;background:#e4eef4;transition:color .5s;isolation:isolate}
+#hero canvas{position:absolute;left:0;top:0;width:100%}
+#hero.night{color:#eef6fb}
+#hero h1{position:absolute;top:clamp(74px,11svh,120px);left:0;right:0;text-align:center;font-size:clamp(42px,6.6vw,104px);padding:0 16px;pointer-events:none}
+#hero h1 span{display:inline-block;animation:loom 1.5s var(--ease) both;animation-delay:calc(var(--i)*.13s)}
+@keyframes loom{0%{opacity:0;transform:scale(.72)}60%{opacity:.55}100%{opacity:1;transform:none}}
+.post{position:absolute;bottom:236px;width:clamp(96px,14vw,186px);text-align:center;font-weight:600;font-size:clamp(14px,1.4vw,19px);line-height:1.15}
+.post.l{left:clamp(14px,8vw,130px)}.post.r{right:clamp(14px,8vw,130px)}
+.sign{display:block;width:100%;margin-bottom:8px;filter:drop-shadow(0 6px 14px #0a1b2844)}
+#under{display:block;min-height:2.3em}.post.r .sign{transition:transform .35s var(--ease)}.post.r.tick .sign{transform:scale(1.09)}
+#dock{position:absolute;inset:auto 0 0;background:var(--ink);color:#eef6fb;padding:14px clamp(16px,3vw,40px) 16px}
+#says{display:flex;flex-wrap:wrap;gap:6px 26px;align-items:center;justify-content:space-between;font-size:clamp(16px,1.6vw,20px);margin-bottom:8px;min-height:36px}
+#says b{color:var(--vest);font-weight:700}
+#says em{font-style:normal;font-weight:650;background:var(--red);color:#fff;padding:2px 10px 0;border-radius:5px;margin-left:6px;-webkit-box-decoration-break:clone}
+.seg{display:inline-flex;border:1px solid #6b8294;border-radius:99px;padding:3px}
+.seg button{border:0;background:none;padding:3px 16px;border-radius:99px;cursor:pointer;color:#eef6fb;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--vest);color:var(--ink)}
+#strip{position:relative;height:118px}
+#strip svg{display:block;width:100%;height:100%;overflow:visible}
+#v{position:absolute;inset:0 0 auto;height:56px;width:100%;margin:0;opacity:0;cursor:ew-resize}
+#v:focus-visible+svg .grip{stroke:var(--vest);stroke-width:5}
+#reader{position:absolute;left:0;top:0;pointer-events:none;background:var(--ink);color:#fff;padding:1px 10px;border-radius:99px;font-size:15px;font-weight:600;opacity:0;transition:opacity .2s;white-space:nowrap}
+.night #reader{background:#eef6fb;color:var(--ink)}
+.illus{position:absolute;right:clamp(16px,3vw,40px);bottom:204px;font-size:14px}
+
+.wrap{max-width:1240px;margin:auto;padding:clamp(64px,9vw,120px) clamp(16px,3vw,40px)}
+.wrap+.wrap{padding-top:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(28px,5vw,72px);align-items:start}
+.stack>*+*{margin-top:16px}
+.rise{opacity:0;transform:translateY(26px);transition:opacity .8s,transform .8s var(--ease)}.rise.in{opacity:1;transform:none}
+.slab{background:#fff;border-radius:14px;padding:clamp(20px,3vw,36px);box-shadow:0 1px 0 var(--line),0 24px 50px -36px #0a1b2866}
+.btn{display:inline-block;border:0;cursor:pointer;background:var(--ink);color:#fff;font-weight:650;padding:12px 24px 10px;border-radius:8px;text-decoration:none;background-image:linear-gradient(100deg,transparent 42%,#ffffff55 50%,transparent 58%);background-size:260% 100%;background-position:130% 0;transition:background-position .7s,transform .15s}
+.btn:hover{background-position:-60% 0}.btn:active{transform:scale(.97)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:600;font-size:15px;color:var(--soft);line-height:1.2;vertical-align:bottom}
+th,td{padding:9px 12px 7px 0;border-bottom:1px solid var(--line)}
+td.big{font-weight:750;font-size:22px}
+.scroll{overflow-x:auto}
+.bad{color:var(--red);font-weight:700}
+.hl{background:linear-gradient(transparent 55%,var(--vest) 55% 92%,transparent 92%)}
+.gap{background:var(--ink);color:#eef6fb}.gap .muted{color:#a9bccb}
+
+/* order */
+#order .wrap{padding-top:110px}
+.make{display:grid;grid-template-columns:minmax(280px,350px) 1fr;gap:36px;align-items:start}
+form{position:sticky;top:84px;display:grid;gap:14px}
+label{display:grid;gap:4px;font-weight:600;font-size:16px}label small{font-weight:400;color:var(--soft);font-size:14.5px;line-height:1.3}
+form input,form select{width:100%;border:1.5px solid #8ba0af;border-radius:8px;background:#fff;padding:9px 11px 7px;height:46px}
+p.why{margin-top:16px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#err{color:var(--red);font-weight:600}
+.sheets{display:grid;gap:30px;justify-items:center;min-width:0}
+.sheet{position:relative;background:#fff;color:#000;width:100%;max-width:794px;padding:clamp(20px,5vw,56px);box-shadow:0 30px 60px -40px #0a1b2888,0 0 0 1px var(--line);font-size:16px;line-height:1.42;overflow:hidden}
+.sheet.a5{max-width:559px;padding:clamp(16px,3vw,30px)}
+.sheet::before{content:"DRAFT, for the authority to review";position:absolute;left:50%;top:50%;width:140%;text-align:center;transform:translate(-50%,-50%) rotate(-32deg);font-size:46px;font-weight:700;color:#0a1b2812;pointer-events:none}
+.sheet.a5::before{font-size:32px}
+.sheet p{max-width:none}.sheet h3{font-size:30px;margin:4px 0 4px;line-height:1.15}.sheet p+p,.sheet dl{margin-top:10px}
+.sheet dt{font-weight:700;margin-top:10px}.sheet dd{margin:0}
+.stamp{font-weight:700;color:var(--red);font-size:15px}
+.fill{display:inline-block;border-bottom:1px solid #000;min-width:190px;height:1em}
+.sheet table{font-size:15px}.sheet th{color:#333}.sheet td{border-color:#999;padding:5px 8px 3px 0}.sheet th{border-color:#000}
+.cardt td{font-size:19px;font-weight:600;padding:5px 6px 2px 0}.cardt td:last-child{font-weight:800}.cardt small{font-weight:400;font-size:13.5px;line-height:1.2;display:inline-block}
+.halt{border:3px solid var(--red);padding:7px 10px 5px;margin-top:10px;font-weight:700;line-height:1.3}
+.a5 p,.a5 li{font-size:14.5px;line-height:1.35}.a5 ul{padding-left:18px;margin-top:8px}.a5 p+p{margin-top:6px}
+.log td{height:27px}
+
+/* proof */
+#proof .wrap{padding-top:120px}
+#proof .slab{margin-top:28px}
+.fails{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1px;background:#33495a;margin-top:32px}
+.fails div{background:var(--ink);padding:22px 24px 18px}
+.fails b{display:block;font-size:44px;line-height:1;font-stretch:82%;color:var(--vest);margin-bottom:6px}
+.key{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:16px;margin:14px 0 4px}.key i{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+.plot{width:100%;height:auto;display:block;font-size:15px}.plot text{fill:var(--ink)}
+#tip{position:fixed;z-index:40;background:var(--ink);color:#fff;padding:7px 12px 5px;border-radius:8px;font-size:15px;line-height:1.3;pointer-events:none;opacity:0;max-width:280px}
+footer{border-top:1px solid var(--line);font-size:16px}footer .wrap{padding-top:36px;padding-bottom:44px}
+@media(max-width:820px){
+ header{flex-wrap:wrap;padding-bottom:18px;gap:2px 16px}nav a{font-size:16px}
+ #hero h1{top:104px}.make{grid-template-columns:1fr}form{position:static}
+ .post{bottom:auto;top:212px;width:88px}.post br{display:none}.post.l{left:16vw}.post.r{right:16vw}.illus{display:none}#says{align-items:start;min-height:84px}.sheet::before{font-size:26px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.rise{opacity:1;transform:none}html{scroll-behavior:auto}}
+@page{size:A4;margin:14mm}@page five{size:A5;margin:8mm}
+@media print{
+ body{background:#fff}header,form,footer,.intro,#bank,#road,#proof{display:none!important}
+ #order,.make,.sheets{display:block!important}#order .wrap{padding:0;max-width:none}
+ .sheet{box-shadow:none;max-width:none;padding:0;break-after:page;overflow:hidden}.sheet:last-child{break-after:auto}.sheet.a5{page:five;max-width:none;padding:0;height:190mm}.a5 .cardt td{font-size:23px;padding-top:8px}.a5 .cardt td:first-child,.a5 .cardt td:nth-child(2){white-space:nowrap}.sheet.a5 h3{font-size:34px}.a5 p,.a5 li{font-size:17px}.a5 .halt{font-size:18px}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header>
+ <a class="mark" href="#road"><i></i>Nine Metres</a>
+ <nav aria-label="Screens"><a href="#road">The road</a><a href="#order">Make the order</a><a href="#proof">Does it hold up?</a></nav>
+</header>
+<main>
+
+<section id="road">
+ <div id="hero">
+  <canvas id="gl" aria-hidden="true"></canvas><canvas id="over" aria-hidden="true"></canvas>
+  <h1 aria-label="Count the dashes. Post the speed."></h1>
+  <div class="post l"><svg class="sign" viewBox="0 0 100 100" role="img" aria-label="75 kilometres an hour"><circle cx="50" cy="50" r="49" fill="#fff"/><circle cx="50" cy="50" r="41" fill="none" stroke="#d90416" stroke-width="12"/><text x="50" y="66" text-anchor="middle" font-size="46" font-weight="750" fill="#0a1b28">75</text></svg>Posted all winter,<br>fog or no fog</div>
+  <div class="post r" id="right"><svg class="sign" viewBox="0 0 100 100" role="img" id="sign"></svg><span id="under"></span></div>
+  <div class="illus">Drawn road, for illustration</div>
+  <div id="reader"></div>
+  <div id="dock">
+   <div id="says"><span id="line" aria-live="polite"></span><span class="seg" role="group" aria-label="Light"><button id="day" aria-pressed="true">Day</button><button id="nite" aria-pressed="false">Night</button></span></div>
+   <div id="strip"><input id="v" type="range" min="12" max="198" step="1" value="160" aria-label="How far away a lane dash can still be seen, in metres"><svg id="plan" aria-hidden="true"></svg></div>
+  </div>
+ </div>
+
+ <div class="wrap two">
+  <div class="stack rise">
+   <h2>One card in the patrol vehicle.</h2>
+   <p>If you cannot stop within the distance you can see, you hit what is ahead. The card turns what the crew can see into the highest speed that still stops in time.</p>
+   <p>Lane dashes repeat every nine metres under the Indian standard. That makes the road its own ruler. The crew needs no sensor, no phone app and no signal beyond the radio it already carries.</p>
+   <p><a class="btn" href="#order">Make the card for a road</a></p>
+  </div>
+  <div class="slab rise scroll"><table id="cardtab"></table></div>
+ </div>
+
+ <div class="wrap two">
+  <div class="rise"><svg id="how" class="plot" viewBox="0 0 590 250" role="img" aria-label="Plan view of a patrol vehicle beside a lane line. The nearest dash is skipped and the next five are counted."></svg></div>
+  <div class="stack rise">
+   <h2>Skip the nearest dash. Count the rest.</h2>
+   <p>Where you stand in the pattern changes the answer. Count the nearest dash too, and five dashes can mean only 39 metres. Skip it, and five whole dashes always mean at least 45.</p>
+   <p>Past about 13 dashes, a dash is too thin to pick out by eye. For the top row the crew looks for a known roadside marker at that distance.</p>
+   <p class="muted">Nobody has tested a person counting dashes in real fog for this project. That is the first job of a pilot.</p>
+  </div>
+ </div>
+
+ <div class="gap"><div class="wrap two">
+  <h2 class="rise">The rule says 50 metres. Who measures it?</h2>
+  <div class="stack rise">
+   <p>In December 2025 the Yamuna Expressway authority was reported as saying vehicles would be stopped when fog cuts visibility below 50 metres. UPEIDA said the same for its expressways in November 2026.</p>
+   <p>None of the reports we read describes how anyone on the road is meant to measure 50 metres. The card fills that gap: at five dashes or fewer, the crew cannot confirm 50 metres, and the operator's own halt or convoy rule applies.</p>
+   <p class="muted">Judging fog by road markings is already known abroad. We found no Indian version tied to IRC markings and stopping distances. That rests on web searches, not a systematic review.</p>
+  </div>
+ </div></div>
+</section>
+
+<section id="order"><div class="wrap">
+ <div class="intro stack" style="margin-bottom:36px"><h2>Make the order</h2><p>Fill in the road. You get a draft order, a card for each vehicle and a watch roster, ready to print. The authority reviews and signs its own version.</p></div>
+ <div class="make">
+  <form onsubmit="return false">
+   <label>Road<input id="fRoad" value="Yamuna Expressway" maxlength="70"></label>
+   <label>Limit already in force, km/h<select id="fLimit"></select></label>
+   <div class="pair"><label>From<input id="fFrom" type="date" value="2026-11-25"></label><label>To<input id="fTo" type="date" value="2027-02-15"></label></div>
+   <label>Airport record to show<select id="fSite"></select><small id="siteNote"></small></label>
+   <label>Dash cycle, metres<input id="fCycle" type="number" min="4" max="20" step="0.1" value="9"><small>Nine is the IRC standard, not a survey of your road. In clear weather, count the dashes between two distance stones and divide: 200 m with 22 dashes is 9.1.</small></label>
+   <label>Dashes to take off at night<input id="fNight" type="number" min="0" max="10" step="1" value="6"><small>Provisional. Set it from the pilot.</small></label>
+   <div id="err" role="alert"></div>
+   <button class="btn" id="print" type="button">Print or save as PDF</button>
+  </form>
+  <div class="sheets" id="sheets"></div>
+ </div>
+</div></section>
+
+<section id="proof"><div class="wrap">
+ <div class="stack"><h2>Does it hold up?</h2>
+ <p>We replayed four winters of airport visibility records, November to February, 2022-23 to 2025-26. A fog reading is one below 120 metres, the distance 75 km/h needs. Unsafe means the posted speed needs more road than the reading showed.</p>
+ <p>An airport stands in for the road. These tests check the idea of measuring on the spot. <b>They do not test a person counting dashes.</b></p></div>
+ <div class="fails gap" id="fails"></div>
+
+ <div class="slab rise"><h3>A distant feed misses the fog. A local reading mostly does not.</h3>
+  <p class="muted">Share of fog readings given an unsafe speed. Lines show the 95% range when whole nights are resampled. The rule was fixed before the first run.</p>
+  <div class="key"><span><i style="background:var(--local)"></i>Perfect local reading, 30 minutes old: the best case for a patrol</span><span><i style="background:var(--feed)"></i>Live reading from the next airport</span></div>
+  <svg id="p1" class="plot"></svg>
+  <div class="scroll"><table id="t1"></table></div>
+  <p class="muted" style="margin-top:12px">The local column is the same airport sensor half an hour earlier, not a dash count. The feed airports are 90 to 285 km away, and a closer one could do better. We tried Delhi's two airports, 12 km apart, but the smaller one had no fog readings in the shared hours.</p></div>
+
+ <div class="slab rise"><h3>The night a feed would have said all clear</h3>
+  <p class="muted">Delhi airport, 16 December 2025. A pile-up near milestone 127 of the Yamuna Expressway, in Mathura district, was reported at about 4:30 am, with near-zero visibility on the road.</p>
+  <svg id="p2" class="plot" style="margin-top:12px"></svg>
+  <p class="muted">This shows only that the airport record did not match the reports from the road. It does not show that a card would have prevented the crash.</p></div>
+
+ <div class="slab rise"><h3>Against a plain lower limit</h3>
+  <p class="muted">Added after we saw the first test. A flat limit slows every vehicle all winter, clear hours included. A flat 75 is unsafe in every fog reading by definition, so it is not scored.</p>
+  <div class="scroll"><table id="t2"></table></div>
+  <p class="muted" style="margin-top:12px">Flat 30 fails only when visibility is under 30 metres, because a limit cannot hold traffic. The local reading can. At Patna, flat 30 wins on safety.</p></div>
+
+ <div class="slab rise"><h3>If the crew misjudges the distance</h3>
+  <p class="muted">Unsafe share, then the share of clear readings slowed for nothing. Counts also wobble by up to two dashes. Faint paint in daylight may read short, which is the safe side. Bright reflective paint at night may read long.</p>
+  <div class="scroll"><table id="t3"></table></div>
+  <p class="muted" style="margin-top:12px">Airport readings cluster at 0, 48 and 97 metres, which hides small errors. This is not evidence that miscounts are harmless.</p></div>
+
+ <div class="slab rise"><h3>Night is the weak point</h3>
+  <p class="muted">Suppose night counts read 1.6 times too far. This is the unsafe share after taking dashes off the count.</p>
+  <div class="scroll"><table id="t3n"></table></div>
+  <p class="muted" style="margin-top:12px">Taking two off is not enough. Six brings the error back to about the daylight level in this simulation, so six is the default on the card. It stays provisional: the 1.6 is an assumption, and only a pilot can measure it. If night counts cannot be made reliable, use the card in daylight fog only.</p></div>
+
+ <div class="slab rise"><h3>When to watch</h3>
+  <p class="muted">Share of fog readings that fall inside the watch hours, with the share of winter hours watched in brackets. The hour table is built from winters before 2022-23.</p>
+  <div class="scroll"><table id="t4"></table></div>
+  <p class="muted" style="margin-top:12px">The plain rule, 22:00 to 10:00 from 15 December to 15 February, is the default roster. The table replaces it only where it did better by five points on the winters just before the test, and that is Amritsar alone. At Jaipur the table fails.</p></div>
+</div></section>
+</main>
+<footer><div class="wrap stack"><p>Stopping distances: IRC:SP:84 Table 2.7 and IRC:66-1976 Table 1. Dash cycle: IRC:35-2015 clause 4.7.1. Visibility records: Iowa Environmental Mesonet, Iowa State University. Typeface: Anek by Ek Type, SIL Open Font License.</p><p class="muted">For fog on marked, divided highways only. Not for rain, faded or unmarked roads, ramps or junctions. Not endorsed by any road authority.</p></div></footer>
+<div id="bank"></div><div id="tip"></div>
+
+<script>
+const D=__DATA__;
+const $=s=>document.querySelector(s),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const pc=x=>x==null?'-':Math.round(100*x)+'%',p1=x=>(100*x).toFixed(1)+'%';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* card rules: same as card.py */
+const ST=Object.entries(D.stop).map(([v,m])=>[+v,m]).sort((a,b)=>a[0]-b[0]);
+function need(v){if(!v)return 0;const i=ST.findIndex(s=>s[0]>=v),[b,B]=ST[i];if(b===v)return B;const[a,A]=ST[i-1];return A+(B-A)*(v-a)/(b-a)}
+const dashes=(v,c=9)=>Math.ceil(need(v)/c-1e-9);
+const speeds=limit=>[limit,...[75,60,50,40,30].filter(v=>v<limit)];
+const post=(n,limit=75,c=9)=>speeds(limit).find(v=>n>=dashes(v,c))||0;
+const EYE=117;/* metres at which a 3 m dash is about 1 arcminute tall from a car */
+
+/* ---------- road ---------- */
+const hero=$('#hero'),gl=$('#gl').getContext('webgl',{antialias:false}),over=$('#over'),o2=over.getContext('2d');
+const K=.5,HOR=.5,EYEH=1.5,NIGHT_OFF=6;
+let V=160,want=160,night=0,wantNight=0,W=0,H=0,lineX=1.45,shown=null,touched=false;
+$('#hero h1').innerHTML='Count the dashes.|Post the speed.'.split('|').map((l,j)=>l.split(' ').map((w,i)=>`<span style="--i:${j*3+i}" aria-hidden="true">${w}</span>`).join(' ')).join('<br>');
+
+const FS=`precision highp float;uniform vec2 R;uniform float V,N,T,LX;
+float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+float f(vec2 p){return .5*n(p)+.3*n(p*2.1+7.)+.2*n(p*4.3+3.);}
+void main(){vec2 u=(gl_FragCoord.xy-vec2(.5*R.x,0.))/R.y;float dy=(${HOR}-u.y)*${K},dx=u.x*${K};
+ vec3 fogD=mix(vec3(.93,.96,.975),vec3(.70,.83,.93),smoothstep(${HOR}-.02,1.15,u.y));
+ float glow=exp(-pow(length((u-vec2(0.,.33))*vec2(.9,1.5))*2.1,2.));
+ vec3 fogN=vec3(.035,.065,.10)+vec3(.20,.24,.26)*glow*(.65+.35*smoothstep(160.,20.,V));
+ float dr=f(vec2(u.x*2.2-T*.035,u.y*4.+T*.012))-.5;
+ vec3 fog=mix(fogD+dr*.10,fogN*(1.+dr*.7),N);
+ float z=1e4;vec3 c=fog;float re=0.;
+ if(dy>.0004){z=${EYEH}/dy;float x=dx*z,aa=z*z*${K}/${EYEH}/R.y,ax=z*${K}/R.y;
+  float g=f(vec2(x*7.,z*1.3))*.5+f(vec2(x*38.,z*6.))*.5;
+  vec3 road=vec3(.33,.355,.38)*(.82+.36*mix(g,.5,smoothstep(8.,45.,z)));
+  float L=LX,l2=LX+3.75,e1=LX-3.75,e2=LX+7.5;
+  float ph=mod(z+3.,9.),dash=smoothstep(-aa,aa,ph)*(1.-smoothstep(3.-aa,3.+aa,ph));if(aa>4.)dash=.33;
+  float wd=.09,ln=max(smoothstep(wd+ax,wd-ax,abs(x-L)),smoothstep(wd+ax,wd-ax,abs(x-l2)))*dash;
+  ln=max(ln,max(smoothstep(wd+ax,wd-ax,abs(x-e1)),smoothstep(wd+ax,wd-ax,abs(x-e2))));
+  ln*=.86+.14*g;
+  vec3 grass=mix(vec3(.20,.34,.20),vec3(.36,.46,.24),f(vec2(x*2.,z*.6)));
+  float off=max(smoothstep(e1-1.6,e1-2.,x),smoothstep(e2+1.2,e2+1.6,x));
+  c=mix(road,grass,off);c=mix(c,vec3(.97),ln);re=ln*(1.-off);}
+ float bx=LX-1.8;
+ float zt=70.;vec2 q=vec2(dx*zt,${EYEH}-dy*zt);
+ if(abs(q.x-bx)<1.25&&q.y>.45&&q.y<3.6&&zt<z){z=zt;c=vec3(.13,.15,.18);
+  if(q.y<.95)c=vec3(.07);if(q.y>.95&&q.y<1.12)c=mix(vec3(.75,.1,.08),vec3(.9),step(.5,fract((q.x+q.y)*2.)));if(abs(q.x-bx)<.03)c=vec3(.05);re=0.;}
+ float zp=126.;q=vec2(dx*zp,${EYEH}-dy*zp);
+ if(abs(q.x-(LX-5.0))<.16&&q.y>0.&&q.y<1.5&&zp<z){z=zp;c=q.y>1.?vec3(.95,.75,.05):vec3(.95);re=.4;}
+ float dens=3./V*(1.+dr*.35*smoothstep(4.,30.,z));
+ float tr=max(0.,exp(-dens*min(z,2000.))-.03)/.97;
+ vec3 litD=c,litN=c*(.05+.9*exp(-z*.022)*smoothstep(1.6,.2,abs(dx*z-LX+1.8)/(2.+z*.16)))+re*vec3(.85,.9,.8)*exp(-z*.012);
+ vec3 o=mix(fog,mix(litD,litN,N),tr);
+ o+=(h(gl_FragCoord.xy+T)-.5)*.012;gl_FragColor=vec4(o,1.);}`;
+let U=null;
+if(gl){const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(x));return x};
+ const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(p);gl.useProgram(p);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.bindAttribLocation(p,0,'a');gl.vertexAttribPointer(gl.getAttribLocation(p,'a'),2,gl.FLOAT,false,0,0);
+ U=Object.fromEntries(['R','V','N','T','LX'].map(k=>[k,gl.getUniformLocation(p,k)]))}
+function size(){const r=Math.min(devicePixelRatio,1.5);W=hero.clientWidth;H=hero.clientHeight-$('#dock').offsetHeight;for(const c of[$('#gl'),over]){c.width=W*r;c.height=H*r;c.style.height=H+'px'}o2.setTransform(r,0,0,r,0,0);gl&&gl.viewport(0,0,W*r,H*r);lineX=W/H<.8?.62:1.45;shown=null}
+const px=(x,z)=>[W/2+x/z/K*H,H*(1-HOR)+EYEH/z/K*H];
+
+function signSVG(s){return s?`<circle cx="50" cy="50" r="49" fill="#fff"/><circle cx="50" cy="50" r="41" fill="none" stroke="#d90416" stroke-width="12"/><text x="50" y="66" text-anchor="middle" font-size="46" font-weight="750" fill="#0a1b28">${s}</text>`
+ :`<path d="M30 2h40l28 28v40L70 98H30L2 70V30z" fill="#d90416" stroke="#fff" stroke-width="3"/><text x="50" y="61" text-anchor="middle" font-size="31" font-weight="750" fill="#fff">HOLD</text>`}
+function drawOver(n){o2.clearRect(0,0,W,H);
+ for(let i=n;i>=1;i--){const z0=9*i-3,z1=9*i,a=px(lineX-.13,z0),b=px(lineX+.13,z0),c=px(lineX+.13,z1),d=px(lineX-.13,z1);
+  o2.fillStyle='#c8f400';o2.beginPath();[a,b,c,d].forEach((p,j)=>o2[j?'lineTo':'moveTo'](...p));o2.fill();
+  const gap=EYEH/K*H*(1/(9*i)-1/(9*i+9)),fs=Math.min(34,Math.max(13,gap*.62));
+  if(gap>11.5){const y=(b[1]+c[1])/2,wide=b[0]+14+fs*2<W,x=wide?(b[0]+c[0])/2+fs*.95:(a[0]+d[0])/2-fs*.95;o2.font=`700 ${fs}px Anek`;o2.textAlign='center';o2.fillStyle='#0a1b28';o2.beginPath();o2.arc(x,y,fs*.68,0,7);o2.fill();o2.fillStyle='#c8f400';o2.fillText(i,x,y+fs*.31)}}}
+function plan(n){const w=$('#strip').clientWidth,s=w/200,x=m=>(m*s).toFixed(1),off=night>.5?NIGHT_OFF:0,sp=post(n-off);let g='';
+ g+=`<defs><linearGradient id="fg"><stop offset="0" stop-color="#dbe8f0" stop-opacity="0"/><stop offset="1" stop-color="#dbe8f0"/></linearGradient></defs><rect y="8" width="${w}" height="38" rx="4" fill="#22394a"/>`;
+ for(let i=0;9*i-3<200;i++){const a=Math.max(0,9*i-3),b=9*i;if(i)g+=`<rect x="${x(a)}" y="24" width="${x(b-a)}" height="6" fill="${i<=n?'#c8f400':'#8ea3b2'}"/>`}
+ g+=`<rect x="${x(Math.max(0,V-26))}" y="8" width="${x(Math.min(26,V))}" height="38" fill="url(#fg)"/><rect x="${x(V)}" y="8" width="${Math.max(0,w-V*s)}" height="38" fill="#dbe8f0"/>`;
+ g+=`<rect x="0" y="16" width="${Math.max(14,4.4*s)}" height="22" rx="4" fill="#fff"/>`;
+ g+=`<line class="grip" x1="${x(V)}" x2="${x(V)}" y1="0" y2="54" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="${x(V)}" cy="27" r="11" fill="#fff"/><path d="M${V*s-3} 22l-4 5 4 5M${V*s+3} 22l4 5-4 5" fill="none" stroke="#0a1b28" stroke-width="2"/>`;
+ const bar=(y,m,c,t)=>`<rect x="0" y="${y}" width="${x(m)}" height="5" rx="2.5" fill="${c}"/><text x="${Math.min(m*s+9,w-t.length*7.2)}" y="${y+8}" fill="#eef6fb" font-size="${w<600?13.5:16}">${t}</text>`;
+ g+=bar(70,120,V<120?'#ff5a5f':'#8ea3b2',w<600?'75 needs 120 m':'75 km/h needs 120 m to stop');
+ g+=sp&&sp<75?bar(95,need(sp),'#c8f400',w<600?`${sp} needs ${Math.ceil(need(sp))} m`:`${sp} km/h needs ${Math.ceil(need(sp))} m to stop`):`<text x="0" y="104" fill="#eef6fb" font-size="${w<600?13.5:16}">${sp?'The limit already in force is safe at this distance':'No speed on the card stops in time'}</text>`;
+ $('#plan').setAttribute('viewBox',`0 0 ${w} 118`);$('#plan').innerHTML=g}
+function state(){const n=Math.floor(V/9+1e-6),nt=night>.5,key=[Math.round(V*4),nt].join();if(key===shown)return;shown=key;
+ const m=nt?n-NIGHT_OFF:n,sp=post(m),r=$('#right');
+ if(r.dataset.s!==String(sp)){r.dataset.s=sp;$('#sign').innerHTML=signSVG(sp);$('#sign').setAttribute('aria-label',sp?sp+' kilometres an hour':'Hold traffic');r.classList.add('tick');setTimeout(()=>r.classList.remove('tick'),180)}
+ $('#under').textContent=sp===75?'The card agrees':sp?'What the card says':'Hold traffic, follow the operator’s rule';
+ const d=n===1?'dash':'dashes',halt=9*(m)<50&&sp;
+ $('#line').innerHTML=(nt?`<b>${n} ${d}</b> counted, take ${NIGHT_OFF} off at night, leaves <b>${Math.max(0,m)}</b>. The night margin is provisional.`:`<b>${n} whole ${d}</b> beyond the nearest: you can see at least <b>${9*n} m</b>.`)+(halt?' <em>Cannot confirm 50 m: the operator’s halt rule applies first.</em>':'');
+ drawOver(n);plan(n)}
+let t0=performance.now(),vis=true;
+function frame(t){requestAnimationFrame(frame);if(!vis||!$('#road').classList.contains('on'))return;
+ const s=(t-t0)/1000;if(!touched&&!calm&&s>1.6)want=Math.max(47,160-(s-1.6)*26);
+ V+=(want-V)*(calm||touched?1:.12);night+=(wantNight-night)*(calm?1:.14);state();
+ if(gl){gl.uniform2f(U.R,$('#gl').width,$('#gl').height);gl.uniform1f(U.V,V);gl.uniform1f(U.N,night);gl.uniform1f(U.T,calm?0:s);gl.uniform1f(U.LX,lineX);gl.drawArrays(gl.TRIANGLES,0,3)}
+ if(!touched)$('#v').value=V}
+if(calm)want=V=47;
+$('#v').oninput=e=>{touched=true;want=+e.target.value};
+const light=n=>()=>{wantNight=n;hero.classList.toggle('night',!!n);document.body.classList.toggle('dk',!!n);$('#day').setAttribute('aria-pressed',!n);$('#nite').setAttribute('aria-pressed',!!n)};
+$('#day').onclick=light(0);$('#nite').onclick=light(1);
+new ResizeObserver(size).observe($('#dock'));new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(hero);
+hero.addEventListener('pointermove',e=>{const r=$('#reader'),y=e.clientY-hero.getBoundingClientRect().top,d=y/H-(1-HOR);
+ if(e.pointerType!=='mouse'||d<.018||y>H){r.style.opacity=0;return}
+ const z=EYEH/K/d;r.textContent=Math.round(z)+' m'+(z>V?', lost in the fog':'');r.style.opacity=1;r.style.transform=`translate(${Math.min(e.clientX+16,W-170)}px,${y-30}px)`});
+
+function rowsFor(limit,c,off){const s=speeds(limit);return s.map((v,i)=>{const n=dashes(v,c),up=i?dashes(s[i-1],c)-1:0;return{v,n,need:need(v),up,m:Math.round(n*c*10)/10,day:i?(up>n?`${n} to ${up}`:n):`${n} or more`,night:i?(up>n?`${n+off} to ${up+off}`:n+off):`${n+off} or more`}})}
+{const r=rowsFor(75,9,NIGHT_OFF);$('#cardtab').innerHTML=`<thead><tr><th>Whole dashes seen<br>beyond the nearest</th><th>You can see<br>at least</th><th>Highest speed<br>to post</th></tr></thead><tbody>${r.map((x,i)=>`<tr><td class="big">${x.day}</td><td>${x.m} m</td><td class="big">${x.v} <small class="muted" style="font-weight:400;font-size:16px">${i?'km/h':'keep the order'}</small></td></tr>`).join('')}<tr><td class="big">under 4</td><td>under 36 m</td><td class="big bad">Hold traffic</td></tr></tbody>`}
+{let g='<rect x="150" y="6" width="180" height="238" rx="6" fill="#4a5a67"/><rect x="156" y="6" width="4" height="238" fill="#fff"/>';
+ const y=m=>226-m*4.15;for(let i=0;i<6;i++){const a=9*i-2;g+=`<rect x="237" y="${y(a+3)}" width="7" height="${3*4.15}" fill="${i?'#c8f400':'#fff'}"/>`;
+  g+=i?`<text x="262" y="${y(a+1.5)+6}" fill="#fff" style="fill:#fff" font-weight="700" font-size="18">${i}</text>`:''}
+ g+=`<rect x="176" y="208" width="42" height="34" rx="7" fill="#fff"/><rect x="182" y="214" width="30" height="9" rx="2" fill="#0a1b28"/>`;
+ g+=`<path d="M345 ${y(0)}h34M345 ${y(46)}h34M362 ${y(0)}V${y(46)}" stroke="#0a1b28" stroke-width="2" fill="none"/><text x="386" y="${y(24)}" font-size="22" font-weight="700">46 m seen</text><text x="386" y="${y(24)+24}" font-size="17">5 counted = at least 45 m</text>`;
+ g+=`<text x="136" y="${y(0)}" text-anchor="end" font-size="17">nearest dash:</text><text x="136" y="${y(0)+20}" text-anchor="end" font-size="17">do not count</text>`;$('#how').innerHTML=g}
+
+/* ---------- order ---------- */
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const say=s=>{const[y,m,d]=s.split('-');return`${+d} ${MON[m-1]} ${y}`};
+$('#fLimit').innerHTML=D.exposure.limits.map(l=>`<option${l===75?' selected':''}>${l}</option>`).join('');
+$('#fSite').innerHTML=Object.keys(D.exposure.days).map(s=>`<option>${s}</option>`).join('');
+function share(site,limit,a,b){const i=1+D.exposure.limits.indexOf(limit);let n=0,k=0,miss=0;for(let t=new Date(a+'T00:00Z'),e=new Date(b+'T00:00Z');t<=e;t=new Date(+t+864e5)){const r=D.exposure.days[site][t.toISOString().slice(5,10)];r?(n+=r[0],k+=r[i]):miss++}return{n,k,miss}}
+const span=h=>{h=[...h].sort((a,b)=>a-b);if(!h.length)return'no fixed watch';if(h.length===24)return'all day';const r=[];for(const x of h){const l=r[r.length-1];l&&l[1]===x?l[1]=x+1:r.push([x,x+1])}if(r.length>1&&r[0][0]===0&&r[r.length-1][1]===24){r[r.length-1][1]=r[0][1];r.shift()}return r.map(([a,b])=>`${String(a).padStart(2,0)}:00 to ${String(b).padStart(2,0)}:00`).join(', ')};
+function roster(site){const t=D.test4.find(r=>r.site===site);
+ if(!t||!t.use_table)return{rows:[['15 December to 15 February','22:00 to 10:00'],['All other dates in the order','no fixed watch: start when a crew or the control room reports fog']],t,w:t&&t.simple};
+ const by={};t.cells.forEach(c=>{const[m,h,x]=c.split('-').map(Number);(by[m+'-'+h]??=[]).push(x)});
+ return{rows:[[11,0],[11,1],[12,0],[12,1],[1,0],[1,1],[2,0],[2,1]].map(([m,h])=>[`${h?16:1} to ${h?(m===2?'end':m===11?30:31):15} ${MON[m-1]}`,span(by[m+'-'+h]||[])]),t,w:t.table['0.05']}}
+function make(){const road=esc($('#fRoad').value.trim()),limit=+$('#fLimit').value,a=$('#fFrom').value,b=$('#fTo').value,site=$('#fSite').value,c=+$('#fCycle').value,off=+$('#fNight').value;
+ const days=(new Date(b)-new Date(a))/864e5;
+ const err=!road?'Enter the road name.':!a||!b||!(days>=0)?'The end date must be on or after the start date.':days>200?'Choose one season: 200 days or fewer.':!(c>=4&&c<=20)?'The dash cycle must be between 4 and 20 metres.':!(Number.isInteger(off)&&off>=0&&off<=10)?'Take off a whole number of dashes, 0 to 10.':'';
+ $('#err').textContent=err;$('#print').disabled=!!err;if(err)return;
+ const s=share(site,limit,a,b),R=rowsFor(limit,c,off),low=R[R.length-1],c50=Math.ceil(50/c-1e-9),eye=Math.floor(EYE/c),ro=roster(site),far=R.filter(x=>x.n>eye),mk=far.map(x=>x.m+' m').join(', '),nfar=R.filter(x=>x.n+off>eye);
+ $('#siteNote').textContent=s.n?`${s.n.toLocaleString('en-IN')} readings on these dates over four winters. Pick the nearest airport.`:'No readings on these dates: records cover November to February.';
+ const hist=s.n?`At ${site} airport, ${p1(s.k/s.n)} of readings on these dates over the last four winters were too short for ${limit} km/h (${s.k.toLocaleString('en-IN')} of ${s.n.toLocaleString('en-IN')}).${s.miss?` ${s.miss} of the days in this order have no records here.`:''} The airport is not the road. It shows how often such fog comes to the area.`:'The bundled records do not cover these dates.';
+ const tr=(hi)=>R.map((x,i)=>`<tr><td>${hi?String(x.day).replace(' or more',' या अधिक').replace(' to ',' से '):x.day}</td><td>${hi?String(x.night).replace(' or more',' या अधिक').replace(' to ',' से '):x.night}</td><td>${x.m} ${hi?'मी':'m'}</td><td>${x.v}${i?'':` <small>${hi?'(मौजूदा सीमा)':'(keep the order)'}</small>`}</td></tr>`).join('')+`<tr><td>${low.n-1} ${hi?'या कम':'or fewer'}</td><td>${low.n-1+off} ${hi?'या कम':'or fewer'}</td><td>&lt; ${low.m} ${hi?'मी':'m'}</td><td class="bad">${hi?'रोकें':'HOLD'}</td></tr>`;
+ $('#sheets').innerHTML=`
+<article class="sheet"><p class="stamp">DRAFT, for the authority to review. Not an order until signed.</p>
+<h3>Amendment to the winter speed limit</h3><p><b>${road}</b>, ${say(a)} to ${say(b)}</p>
+<dl><dt>The limit in force stays the ceiling</dt><dd>The ${limit} km/h limit stays in force for these dates. Any lower limit already set for a class of vehicle also stays in force.</dd>
+<dt>Crews read the road</dt><dd>In the watch hours on the roster, each patrol crew counts lane dashes every 30 minutes as the card sets out. Crews count from a moving vehicle or one parked behind protection, never on foot in the lane.</dd>
+<dt>The control room posts the speed</dt><dd>The crew calls in the count, the kilometre stone and the time. The control room posts the card's speed for that section on the message signs. If a reading is missed, the posted speed is not raised.</dd>
+<dt>Below 50 metres</dt><dd>With fewer than ${c50} dashes by day${off?`, or ${c50+off} at night`:''}, the crew cannot confirm 50 metres. The operator's own halt or convoy procedure for fog below 50 metres then applies, whatever speed the card shows.</dd>
+<dt>Check the dashes first</dt><dd>This draft uses a dash cycle of ${c} m. Before the season, crews count dashes between two distance stones on each section and correct the card if the cycle differs.</dd>
+<dt>Pilot before night use</dt><dd>Crews first compare counts with a measured distance, by day and at night, and record both. The night column is not used to raise a speed until that comparison sets its margin. If night counts prove unreliable, the card is for daylight fog only.</dd></dl>
+<p class="why"><b>Why.</b> ${hist}</p>
+<p>Issued under: <span class="fill"></span></p><p>Name and post: <span class="fill"></span> &nbsp; Date: <span class="fill" style="min-width:120px"></span></p></article>
+
+<article class="sheet a5"><p class="stamp">DRAFT, for the authority to review</p><h3>Fog card: ${road}</h3>
+<p><b>Skip the nearest dash. Count every dash after it that you can see whole.</b></p>
+<table class="cardt"><thead><tr><th>Day count</th><th>Night count, provisional</th><th>Treat as at least</th><th>Highest speed, km/h</th></tr></thead><tbody>${tr(0)}</tbody></table>
+<p class="halt">Day ${c50-1} or fewer, night ${c50-1+off} or fewer: you cannot confirm 50 m. Apply the operator's below-50 m rule.</p>
+<ul><li>${nfar.length?`Do not count past ${eye}. For a higher row, look for a known roadside marker at that distance${` (${[far.length?mk+' by day':'',nfar.map(x=>Math.round((x.n+off)*c*10)/10+' m').join(', ')+' at night'].filter(Boolean).join('; ')})`}.`:`Do not count past ${eye}.`}</li><li>Before the season, in clear weather: count dashes between two distance stones. This card assumes one dash every ${c} m.</li><li>Never step into the lane. Not for rain, faded lines, ramps or junctions.</li></ul></article>
+
+<article class="sheet a5" lang="hi"><p class="stamp">मसौदा, प्राधिकरण की समीक्षा के लिए</p><h3>कोहरा कार्ड: ${road}</h3>
+<p><b>सबसे पास की धारी छोड़ें। उसके आगे की हर पूरी दिखने वाली धारी गिनें।</b></p>
+<table class="cardt"><thead><tr><th>दिन की गिनती</th><th>रात की गिनती, अस्थायी</th><th>कम से कम इतनी दूरी मानें</th><th>अधिकतम गति, किमी/घंटा</th></tr></thead><tbody>${tr(1)}</tbody></table>
+<p class="halt">दिन में ${c50-1} या कम, रात में ${c50-1+off} या कम: 50 मीटर की पुष्टि नहीं होती। संचालक का 50 मीटर से कम वाला नियम लागू करें।</p>
+<ul><li>${eye} से आगे न गिनें। उससे ऊपर की पंक्ति के लिए उतनी दूरी पर लगा कोई ज्ञात सड़क चिह्न देखें।</li><li>मौसम से पहले, साफ़ दिन में: दो दूरी-पत्थरों के बीच की धारियाँ गिनें। यह कार्ड मानता है कि हर ${c} मीटर पर एक धारी है।</li><li>लेन में पैदल न जाएँ। बारिश, मिटी हुई लाइनों, रैंप या चौराहों के लिए नहीं।</li></ul></article>
+
+<article class="sheet"><p class="stamp">DRAFT, for the authority to review</p><h3>Watch roster and log</h3><p><b>${road}</b>, ${say(a)} to ${say(b)}</p>
+<table style="margin:14px 0"><thead><tr><th>Dates</th><th>Watch hours, reading every 30 minutes</th></tr></thead><tbody>${ro.rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table>
+<p>${ro.t?`On four later winters at ${site}, these hours covered ${pc(ro.w.caught)} of fog readings while watching ${pc(ro.w.hours)} of the hours from November to February.`:`This roster has not been scored at ${site}: its record is too patchy.`} Fog outside these hours still needs a reading.</p>
+<table class="log" style="margin-top:16px"><thead><tr><th>Date, time</th><th>Km stone, side</th><th>Dashes</th><th>Day or night</th><th>Speed posted</th><th>Measured distance (pilot)</th><th>Crew</th></tr></thead><tbody>${'<tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>'.repeat(14)}</tbody></table></article>`}
+$('form').oninput=make;$('#print').onclick=()=>print();make();
+
+/* ---------- proof ---------- */
+const T1=D.test1.filter(r=>r.local!=null),rng=(a,f)=>{const v=a.map(f);return`${Math.round(100*Math.min(...v))}-${Math.round(100*Math.max(...v))}%`};
+$('#fails').innerHTML=[[rng(D.test3.night,r=>r.margin['0'][0]),'of fog readings get an unsafe speed if night counts read 1.6 times too far and nothing is taken off'],[rng(T1,r=>r.local),'still get an unsafe speed from a perfect local reading, because fog thickens within 30 minutes'],['Nobody','has yet counted dashes in real fog to test this. Software cannot settle it']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
+const tab=(id,h,r)=>$(id).innerHTML=`<thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${r.map(x=>`<tr>${x.map(y=>`<td>${y}</td>`).join('')}</tr>`).join('')}</tbody>`;
+tab('#t1',['Site','Feed airport','Unsafe from feed','Unsafe from local reading','Fog readings','Nights'],T1.map(r=>[r.site,`${r.feed_from}, ${r.km} km`,pc(r.feed),pc(r.local),r.fog,r.nights]));
+const best=(v,all)=>v===Math.min(...all)?`<b class="hl">${pc(v)}</b>`:pc(v);
+tab('#t2',['Site','Flat 60: unsafe','Flat 30: unsafe','Local reading: unsafe','Clear readings slowed, flat','Clear readings slowed, local','Fog readings','Fog in dark hours, 18:00 to 07:00'],D.test2.map(r=>{const a=[r.flat60,r.flat30,r.local];return[r.site,...a.map(v=>best(v,a)),'100%',p1(r.local_needless),r.fog,pc(r.dark)]}));
+const two=x=>`${pc(x[0])} <span class="muted">/ ${p1(x[1])}</span>`;
+tab('#t3',['Site','Reads half the distance','Reads true','Reads 1.3 times','Reads 1.6 times'],D.test3.day.map(r=>[r.site,...['0.5','1','1.3','1.6'].map(k=>two(r.k[k]))]));
+tab('#t3n',['Site','Nothing off','2 off','4 off','6 off','Daylight, for comparison'],D.test3.night.map((r,i)=>[r.site,...['0','2','4','6'].map(k=>two(r.margin[k])),two(D.test3.day[i].k['1'])]));
+const wh=w=>`${pc(w.caught)} <span class="muted">(${pc(w.hours)})</span>`;
+tab('#t4',['Site','Plain rule','Hour table','Roster uses'],D.test4.map(r=>[r.site,wh(r.simple),r.table['0.05'].caught<.5?`<span class="bad">${pc(r.table['0.05'].caught)}</span> <span class="muted">(${pc(r.table['0.05'].hours)})</span>`:wh(r.table['0.05']),r.use_table?'<b class="hl">hour table</b>':'plain rule']));
+
+function charts(){const w=Math.max(330,$('#p1').parentElement.clientWidth-70),L=96,X=v=>L+v*(w-L-20);
+ let g='';[0,.25,.5,.75,1].forEach(v=>g+=`<line x1="${X(v)}" x2="${X(v)}" y1="4" y2="${T1.length*40+4}" stroke="#d7e2e9"/><text x="${X(v)}" y="${T1.length*40+24}" text-anchor="middle" font-size="14">${pc(v)}</text>`);
+ T1.forEach((r,i)=>{const y=i*40+24;g+=`<text x="0" y="${y+5}" font-weight="600">${r.site}</text>`;
+  [['local',-6,'Local reading, 30 min old'],['feed',6,`Feed from ${r.feed_from}`]].forEach(([k,dy,t])=>g+=`<g data-tip="${r.site}. ${t}: ${pc(r[k])} unsafe, range ${pc(r[k+'_ci'][0])} to ${pc(r[k+'_ci'][1])}"><rect x="${X(r[k+'_ci'][0])-10}" y="${y+dy-7}" width="${X(r[k+'_ci'][1])-X(r[k+'_ci'][0])+20}" height="14" fill="transparent"/><line x1="${X(r[k+'_ci'][0])}" x2="${X(r[k+'_ci'][1])}" y1="${y+dy}" y2="${y+dy}" stroke="var(--${k})" stroke-width="2" opacity=".55"/><circle cx="${X(r[k])}" cy="${y+dy}" r="5.5" fill="var(--${k})" stroke="#fff" stroke-width="1.5"/></g>`)});
+ $('#p1').setAttribute('viewBox',`0 0 ${w} ${T1.length*40+32}`);$('#p1').innerHTML=g;
+ const m=D.mathura,h=250,x=i=>44+i*(w-64)/(m.length-1),y=v=>h-30-v/1700*(h-50);g='';
+ [0,500,1000,1500].forEach(v=>g+=`<line x1="44" x2="${w}" y1="${y(v)}" y2="${y(v)}" stroke="#d7e2e9"/><text x="36" y="${y(v)+5}" text-anchor="end" font-size="14">${v}</text>`);
+ m.forEach(([t],i)=>{if(i%(w<600?6:4)===0)g+=`<text x="${x(i)}" y="${h-8}" text-anchor="middle" font-size="14">${t}</text>`});
+ g+=`<rect x="44" y="${y(120)}" width="${w-44}" height="${y(0)-y(120)}" fill="#d90416" opacity=".14"/><text x="50" y="${y(120)-6}" font-size="14">below 120 m, 75 km/h is too fast</text>`;
+ const ci=9;g+=`<line x1="${x(ci)}" x2="${x(ci)}" y1="6" y2="${y(0)}" stroke="#d90416" stroke-width="2" stroke-dasharray="5 4"/><text x="${x(ci)+8}" y="16" font-size="15" font-weight="600">pile-up reported</text>`;
+ g+=`<path d="M${m.map(([,v],i)=>`${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join('L')}" fill="none" stroke="var(--local)" stroke-width="2.5" stroke-linejoin="round"/>`;
+ m.forEach(([t,v],i)=>g+=`<g data-tip="${t}: ${v.toLocaleString('en-IN')} m at Delhi airport"><rect x="${x(i)-9}" y="10" width="18" height="${h-40}" fill="transparent"/><circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="var(--local)"/></g>`);
+ g+=`<text x="50" y="${y(m[0][1])-12}" font-size="15" font-weight="600">Delhi airport visibility, metres</text>`;
+ $('#p2').setAttribute('viewBox',`0 0 ${w} ${h}`);$('#p2').innerHTML=g}
+addEventListener('pointermove',e=>{const t=e.target.closest?.('[data-tip]'),b=$('#tip');if(!t){b.style.opacity=0;return}b.textContent=t.dataset.tip;b.style.opacity=1;b.style.left=Math.min(e.clientX+14,innerWidth-290)+'px';b.style.top=e.clientY+16+'px'});
+
+/* ---------- screens ---------- */
+const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&(e.target.classList.add('in'),io.unobserve(e.target))),{rootMargin:'0px 0px -8%'});
+document.querySelectorAll('.rise').forEach(e=>io.observe(e));
+function show(first){const id=['road','order','proof'].includes(location.hash.slice(1))?location.hash.slice(1):'road';
+ const swap=()=>{document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));document.body.classList.toggle('dk',id==='road'&&!!wantNight);scrollTo({top:0,behavior:'instant'});size();if(id==='proof')charts()};
+ if(first===true||calm)return swap();const b=$('#bank');b.classList.remove('go');void b.offsetWidth;b.classList.add('go');setTimeout(swap,430)}
+history.scrollRestoration='manual';addEventListener('hashchange',show);addEventListener('resize',()=>{size();if(location.hash==='#proof')charts()});
+show(true);document.fonts.ready.then(()=>{shown=null;requestAnimationFrame(frame)});
+</script>
+</body></html>
