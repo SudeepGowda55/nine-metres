@@ -140,7 +140,8 @@ def rules():
                        ('halt75', lambda t: 75 if count(was(t)) >= card.dashes(card.HALT_BELOW) else card.HOLD),
                        ('five', lambda t: card.five_speeds(count(was(t)))),
                        ('five_halt', lambda t: card.five_speeds(count(was(t))) if count(was(t)) >= card.dashes(card.HALT_BELOW) else card.HOLD),
-                       ('card', lambda t: answer(was(t))), ('no_halt_rule', lambda t: answer(was(t), halt_rule=False)),
+                       ('card', lambda t: answer(was(t))), ('middle30', lambda t: min(answer(was(t)), 30) if was(t) < FOG else 75),
+                       ('no_halt_rule', lambda t: answer(was(t), halt_rule=False)),
                        ('no_marker', lambda t: card.post(count(was(t)), False)), ('run', run)):
             u, slow = score(x, f)
             row['rules'][key] = {'unsafe': u, 'slowed': slow, 'held': sum(f(t) == card.HOLD for t, _ in fog) / len(fog)}
