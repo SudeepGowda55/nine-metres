@@ -39,7 +39,7 @@ Then open `index.html` in a browser. It is already built, so you can also open i
 
 ## What we measured
 
-We replayed airport visibility records from November to February, winters 2022-23 to 2025-26. An airport stands in for the road. A fog reading is one below 120 m, the distance 75 km/h needs. "Unsafe" means the posted speed needs more road than the reading showed. These tests check the idea of measuring on the spot. They do not test dash counting.
+We replayed airport visibility records from November to February, winters 2022-23 to 2025-26. An airport stands in for the road. A fog reading is one below 120 m, the distance 75 km/h needs. "Unsafe" means the posted speed needs more road than the reading showed. These tests check the idea of measuring on the spot. They do not test dash counting. They give the crew the highest count the distance allows, and a real count can be one lower.
 
 **Must the reading be local?** The rule was fixed before the first run.
 
@@ -80,7 +80,7 @@ A flat limit slows every clear reading. At Patna, flat 30 is safer than the loca
 
 ## Where it fails
 
-- **At night.** 47 to 65% of fog readings fall between 18:00 and 07:00. Reflective paint may be visible further than a dark vehicle. This table shows the unsafe share if night counts read 1.6 times too far. The 1.6 is an assumption. Six dashes off is the provisional default on the card. If a pilot cannot make night counts reliable, use the card in daylight fog only.
+- **At night.** 47 to 65% of fog readings fall between 18:00 and 07:00. Reflective paint may be visible further than a dark vehicle. This table shows the unsafe share if night counts read 1.6 times too far. The 1.6 is an assumption. Six dashes off is the provisional default on the card, chosen after seeing this table. It does not show that the card works at night. If a pilot cannot make night counts reliable, use the card in daylight fog only.
 
 | Site | Nothing off | 2 off | 4 off | 6 off | True count |
 |---|---|---|---|---|---|

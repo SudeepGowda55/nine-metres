@@ -33,7 +33,7 @@ SRC = [
  ('The Federal, 16 Dec 2025: Mathura pile-up', 'thefederal.com/category/news/severe-fog-sparks-deadly-chain-collision-on-yamuna-expressway-several-feared-dead-220906'),
  ('Virginia Transportation Research Council, report 19-R6, Interstate 77', 'vtrc.virginia.gov/media/vtrc/vtrc-pdf/vtrc-pdf/19-R6.pdf'),
  ('Drive With Care: a US guide that counts lane dashes in fog. Read as a search extract only', 'drivewithcare.org/driving-in-fog-low-visibility'),
- ('wetter.com: German marker posts, 50 m apart, used to judge fog', 'wetter.com/magazin (Nebelschlussleuchte, Tempo 50)'),
+ ('wetter.com: German marker posts, 50 m apart, used to judge fog', 'wetter.com/magazin/nebelschlussleuchte-wann-sie-erlaubt-ist-tempo-50-bussgeld-alle-infos-stvzo-auto-wichtig-achtung_aid_6ad080b1211077aa8601b819.html'),
  ('RoadSetu and Sadak Kavach, public entries on fog speed', 'github.com/meenakshisatpathy20-del/ROADSETU and github.com/ashfaque-rifaye/sadak-kavach'),
 ]
 c = lambda *n: '<sup>' + ', '.join(map(str, n)) + '</sup>'
@@ -102,11 +102,11 @@ table{{font-size:9.7pt;margin:7pt 0;break-inside:avoid}}th,td{{padding:2.6pt 8pt
 
 <h2>Where it fails</h2>
 <div class="box"><b>Nobody has yet tested a person counting dashes in real fog for this project.</b> Software cannot settle it. It is the first job of the pilot.</div>
-<ul><li><b>Night.</b> {dark} of fog readings fall between 18:00 and 07:00. Bright reflective paint may be visible further than a dark vehicle. If night counts read 1.6 times too far, {night['0']} of fog readings get an unsafe speed. Taking two dashes off still leaves {night['2']}. Taking six off brings it to {night['6']}, close to the {day1} of a true count. Six is our provisional default. The 1.6 is an assumption.</li>
+<ul><li><b>Night.</b> {dark} of fog readings fall between 18:00 and 07:00. Bright reflective paint may be visible further than a dark vehicle. If night counts read 1.6 times too far, {night['0']} of fog readings get an unsafe speed. Taking two dashes off still leaves {night['2']}. Taking six off leaves {night['6']}, against {day1} for a true count. We chose six as a provisional default after seeing this, and the 1.6 is an assumption. This does not show that the card works at night.</li>
 <li><b>Rain, faded or unmarked rural roads, ramps and junctions.</b> The card does not apply. It is for fog on marked, divided highways.</li>
 <li><b>Fast changes.</b> Even a perfect local reading leaves {local1} unsafe, because fog thickens between readings. Fog between two patrol readings is also missed.</li>
 <li><b>Coarse data.</b> Airport readings cluster at 0, 48 and 97 metres, which hides small miscounts. This is not proof that miscounts are harmless.</li>
-<li><b>Watch hours.</b> Our hour-by-hour table beat a plain 22:00 to 10:00 rule clearly only at Amritsar ({pc(T4['Amritsar']['table']['0.05']['caught'])} of fog readings against {pc(T4['Amritsar']['simple']['caught'])}), and it failed at Jaipur ({pc(T4['Jaipur']['table']['0.05']['caught'])} against {pc(T4['Jaipur']['simple']['caught'])}). The plain rule is the default.</li>
+<li><b>Watch hours.</b> Our hour-by-hour table beat a plain 22:00 to 10:00 rule clearly only at Amritsar ({pc(T4['Amritsar']['table']['0.05']['caught'])} of fog readings against {pc(T4['Amritsar']['simple']['caught'])}, but by watching {pc(T4['Amritsar']['table']['0.05']['hours'])} of winter hours against {pc(T4['Amritsar']['simple']['hours'])}), and it failed at Jaipur ({pc(T4['Jaipur']['table']['0.05']['caught'])} against {pc(T4['Jaipur']['simple']['caught'])}). The plain rule is the default.</li>
 <li><b>Drivers may ignore the sign.</b> The card sets a better number. It does not enforce it.</li></ul>
 
 <h2>Who runs it after the pilot, and what it takes</h2>
@@ -129,8 +129,8 @@ for i, r in enumerate(T1):
 
 m = lambda v: 10 + v * 8.2
 strip = '<svg viewBox="0 0 1136 214" width="1136" style="margin-top:auto;margin-bottom:34px"><rect width="1136" height="70" rx="8" fill="#22394a"/>'
-strip += ''.join(f'<rect x="{m(9 * i - 3)}" y="30" width="{3 * 8.2}" height="10" fill="{"#c8f400" if i < 6 else "#7d93a3"}"/>' for i in range(1, 16))
-strip += f'<rect x="{m(47)}" width="{1136 - m(47)}" height="70" rx="8" fill="#dbe8f0" opacity=".93"/><text x="{m(47) + 22}" y="44" font-size="24" fill="#0a1b28">fog: a crew here sees five dashes, at least 45 metres</text>'
+strip += ''.join(f'<rect x="{m(4.5 + 9 * i)}" y="30" width="{3 * 8.2}" height="10" fill="{"#fff" if i == 0 else "#c8f400" if i < 6 else "#7d93a3"}"/>' for i in range(0, 14))
+strip += f'<rect x="{m(54)}" width="{1136 - m(54)}" height="70" rx="8" fill="#dbe8f0" opacity=".93"/><text x="{m(54) + 22}" y="44" font-size="24" fill="#0a1b28">fog: five whole dashes past the nearest, so at least 45 m</text>'
 for y, d, col, t in ((104, 120, '#ff5a5f', '75 needs 120 m'), (150, 45, '#c8f400', '40 km/h needs 45 m to stop')):
     strip += f'<rect x="{m(0)}" y="{y}" width="{d * 8.2}" height="9" rx="4.5" fill="{col}"/><text x="{m(d) + 14 if d < 100 else m(d) - 2}" y="{y + 12 if d < 100 else y - 12}" text-anchor="{"start" if d < 100 else "end"}" font-size="23" fill="#eef6fb">{t}</text>'
 strip += '</svg>'
@@ -169,7 +169,7 @@ th{{font-size:19px}}.dark th{{color:#a9bccb}}th,td{{padding:9px 16px 6px 0;borde
 <div class="foot">Added after we saw the first test. Unsafe: the posted speed needs more road than the reading showed. Local: same airport sensor 30 minutes earlier.</div></section>
 
 <section class="dark"><h1>Where it fails</h1><div class="two" style="grid-template-columns:1fr 1.12fr"><ul><li><b style="color:#c8f400">Untested by people.</b> Nobody has yet counted dashes in real fog for this project.</li><li><b>Night.</b> {dark} of fog readings fall between 18:00 and 07:00. Reflective paint may be seen further than a dark truck.</li><li><b>Rain, faded or unmarked rural roads, ramps, junctions.</b> The card does not apply.</li><li><b>Between readings.</b> Fog can thicken within 30 minutes.</li></ul>
-<div><p class="soft" style="font-size:20px;margin-bottom:6px">Unsafe share if night counts read 1.6 times too far, by dashes taken off</p><table><thead><tr><th>Site</th><th>None</th><th>2 off</th><th>4 off</th><th>6 off</th><th>True count</th></tr></thead><tbody>{nights}</tbody></table><p style="font-size:21px;margin-top:14px">Six off is our provisional default. The 1.6 is an assumption, and only a pilot can replace it.</p></div></div>
+<div><p class="soft" style="font-size:20px;margin-bottom:6px">Unsafe share if night counts read 1.6 times too far, by dashes taken off</p><table><thead><tr><th>Site</th><th>None</th><th>2 off</th><th>4 off</th><th>6 off</th><th>True count</th></tr></thead><tbody>{nights}</tbody></table><p style="font-size:21px;margin-top:14px">Six off is a provisional default, chosen after seeing this. The 1.6 is an assumption. This does not show that the card works at night.</p></div></div>
 <div class="foot">Simulation on the same airport records, with counts off by up to two dashes. Readings cluster at 0, 48 and 97 m, which hides small errors.</div></section>
 
 <section><h1>Who runs it: the people and signs already on the road</h1><div class="two" style="grid-template-columns:1fr 1fr 292px;gap:38px;font-size:23px"><div><p><b>Patrol crew</b> counts every 30 minutes in watch hours, from a moving or protected vehicle, and calls it in.</p><p><b>Control room</b> posts the card's speed on the message signs.</p><p><b>One person</b> regenerates the order, card and roster each October.</p></div>

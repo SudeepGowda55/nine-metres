@@ -34,7 +34,7 @@ main>section{display:none}main>section.on{display:block}
 @keyframes bank{0%{opacity:0;transform:translateX(-40%) scale(1.1)}45%,60%{opacity:1;transform:translateX(0) scale(1.6)}100%{opacity:0;transform:translateX(30%) scale(1.2)}}
 
 /* road */
-#hero{position:relative;height:100svh;min-height:680px;overflow:hidden;background:#e4eef4;transition:color .5s;isolation:isolate}
+#pin{height:260svh}#hero{position:sticky;top:0;height:100svh;min-height:680px;overflow:hidden;background:#e4eef4;transition:color .5s;isolation:isolate}
 #hero canvas{position:absolute;left:0;top:0;width:100%}
 #hero.night{color:#eef6fb}
 #hero h1{position:absolute;top:clamp(74px,11svh,120px);left:0;right:0;text-align:center;font-size:clamp(42px,6.6vw,104px);padding:0 16px;pointer-events:none}
@@ -71,7 +71,7 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th{text-align:left;font-weight:600;font-size:15px;color:var(--soft);line-height:1.2;vertical-align:bottom}
 th,td{padding:9px 12px 7px 0;border-bottom:1px solid var(--line)}
 td.big{font-weight:750;font-size:22px}
-.scroll{overflow-x:auto}
+.scroll{overflow-x:auto}.scroll td{white-space:nowrap}.scroll td:nth-child(n+2),.scroll th:nth-child(n+2){padding-left:4px}
 .bad{color:var(--red);font-weight:700}
 .hl{background:linear-gradient(transparent 55%,var(--vest) 55% 92%,transparent 92%)}
 .gap{background:var(--ink);color:#eef6fb}.gap .muted{color:#a9bccb}
@@ -115,7 +115,7 @@ footer{border-top:1px solid var(--line);font-size:16px}footer .wrap{padding-top:
  #hero h1{top:104px}.make{grid-template-columns:1fr}form{position:static}
  .post{bottom:auto;top:212px;width:88px}.post br{display:none}.post.l{left:16vw}.post.r{right:16vw}.illus{display:none}#says{align-items:start;min-height:84px}.sheet::before{font-size:26px}
 }
-@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.rise{opacity:1;transform:none}html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.rise{opacity:1;transform:none}html{scroll-behavior:auto}#pin{height:auto}}
 @page{size:A4;margin:14mm}@page five{size:A5;margin:8mm}
 @media print{
  body{background:#fff}header,form,footer,.intro,#bank,#road,#proof{display:none!important}
@@ -133,7 +133,7 @@ footer{border-top:1px solid var(--line);font-size:16px}footer .wrap{padding-top:
 <main>
 
 <section id="road">
- <div id="hero">
+ <div id="pin"><div id="hero">
   <canvas id="gl" aria-hidden="true"></canvas><canvas id="over" aria-hidden="true"></canvas>
   <h1 aria-label="Count the dashes. Post the speed."></h1>
   <div class="post l"><svg class="sign" viewBox="0 0 100 100" role="img" aria-label="75 kilometres an hour"><circle cx="50" cy="50" r="49" fill="#fff"/><circle cx="50" cy="50" r="41" fill="none" stroke="#d90416" stroke-width="12"/><text x="50" y="66" text-anchor="middle" font-size="46" font-weight="750" fill="#0a1b28">75</text></svg>Posted all winter, <br>fog or no fog</div>
@@ -144,7 +144,7 @@ footer{border-top:1px solid var(--line);font-size:16px}footer .wrap{padding-top:
    <div id="says"><span id="line" aria-live="polite"></span><span class="seg" role="group" aria-label="Light"><button id="day" aria-pressed="true">Day</button><button id="nite" aria-pressed="false">Night</button></span></div>
    <div id="strip"><input id="v" type="range" min="12" max="198" step="1" value="160" aria-label="How far away a lane dash can still be seen, in metres"><svg id="plan" aria-hidden="true"></svg></div>
   </div>
- </div>
+ </div></div>
 
  <div class="wrap two">
   <div class="stack rise">
@@ -160,7 +160,7 @@ footer{border-top:1px solid var(--line);font-size:16px}footer .wrap{padding-top:
   <div class="rise"><svg id="how" class="plot" viewBox="0 0 590 250" role="img" aria-label="Plan view of a patrol vehicle beside a lane line. The nearest dash is skipped and the next five are counted."></svg></div>
   <div class="stack rise">
    <h2>Skip the nearest dash. Count the rest.</h2>
-   <p>Where you stand in the pattern changes the answer. Count the nearest dash too, and five dashes can mean only 39 metres. Skip it, and five whole dashes always mean at least 45.</p>
+   <p>Where you stand in the pattern changes the answer. Count the nearest dash too, and five dashes can mean only 39 metres. Skip it, and five whole dashes always mean at least 45, if the dash cycle was measured.</p>
    <p>Past about 13 dashes, a dash is too thin to pick out by eye. For the top row the crew looks for a known roadside marker at that distance.</p>
    <p class="muted">Nobody has tested a person counting dashes in real fog for this project. That is the first job of a pilot.</p>
   </div>
@@ -196,7 +196,7 @@ footer{border-top:1px solid var(--line);font-size:16px}footer .wrap{padding-top:
 <section id="proof"><div class="wrap">
  <div class="stack"><h2>Does it hold up?</h2>
  <p>We replayed four winters of airport visibility records, November to February, 2022-23 to 2025-26. A fog reading is one below 120 metres, the distance 75 km/h needs. Unsafe means the posted speed needs more road than the reading showed.</p>
- <p>An airport stands in for the road. These tests check the idea of measuring on the spot. <b>They do not test a person counting dashes.</b></p></div>
+ <p>An airport stands in for the road. These tests check the idea of measuring on the spot. <b>They do not test a person counting dashes.</b> They also give the crew the highest count the distance allows, and a real count can be one lower.</p></div>
  <div class="fails gap" id="fails"></div>
 
  <div class="slab rise"><h3>A distant feed misses the fog. A local reading mostly does not.</h3>
@@ -207,7 +207,7 @@ footer{border-top:1px solid var(--line);font-size:16px}footer .wrap{padding-top:
   <p class="muted" style="margin-top:12px">The local column is the same airport sensor half an hour earlier, not a dash count. The feed airports are 90 to 285 km away, and a closer one could do better. We tried Delhi's two airports, 12 km apart, but the smaller one had no fog readings in the shared hours.</p></div>
 
  <div class="slab rise"><h3>The night a feed would have said all clear</h3>
-  <p class="muted">Delhi airport, 16 December 2025. A pile-up near milestone 127 of the Yamuna Expressway, in Mathura district, was reported at about 4:30 am, with near-zero visibility on the road.</p>
+  <p class="muted">Visibility at Delhi airport in metres, 16 December 2025. A pile-up near milestone 127 of the Yamuna Expressway, in Mathura district, was reported at about 4:30 am, with near-zero visibility on the road.</p>
   <svg id="p2" class="plot" style="margin-top:12px"></svg>
   <p class="muted">This shows only that the airport record did not match the reports from the road. It does not show that a card would have prevented the crash.</p></div>
 
@@ -224,7 +224,7 @@ footer{border-top:1px solid var(--line);font-size:16px}footer .wrap{padding-top:
  <div class="slab rise"><h3>Night is the weak point</h3>
   <p class="muted">Suppose night counts read 1.6 times too far. This is the unsafe share after taking dashes off the count.</p>
   <div class="scroll"><table id="t3n"></table></div>
-  <p class="muted" style="margin-top:12px">Taking two off is not enough. Six brings the error back to about the daylight level in this simulation, so six is the default on the card. It stays provisional: the 1.6 is an assumption, and only a pilot can measure it. If night counts cannot be made reliable, use the card in daylight fog only.</p></div>
+  <p class="muted" style="margin-top:12px">Taking two off is not enough. Six brings the error back to about the daylight level in this simulation, so six is the default on the card. We chose six after seeing these results, and the 1.6 is an assumption. This does not show that the card works at night. Only a pilot can. If night counts cannot be made reliable, use the card in daylight fog only.</p></div>
 
  <div class="slab rise"><h3>When to watch</h3>
   <p class="muted">Share of fog readings that fall inside the watch hours, with the share of winter hours watched in brackets. The hour table is built from winters before 2022-23.</p>
@@ -251,7 +251,8 @@ const EYE=117;/* metres at which a 3 m dash is about 1 arcminute tall from a car
 
 /* ---------- road ---------- */
 const hero=$('#hero'),gl=$('#gl').getContext('webgl',{antialias:false}),over=$('#over'),o2=over.getContext('2d');
-const K=.5,HOR=.5,EYEH=1.5,NIGHT_OFF=6;
+const K=.5,HOR=.5,EYEH=1.5,NIGHT_OFF=6,NEAR=4.5;/* the nearest dash runs from NEAR to NEAR+3 metres and is not counted */
+const seen=v=>Math.max(0,Math.floor((v-NEAR-3)/9+1e-6));
 let V=160,want=160,night=0,wantNight=0,W=0,H=0,lineX=1.45,shown=null,touched=false;
 $('#hero h1').innerHTML='Count the dashes.|Post the speed.'.split('|').map((l,j)=>l.split(' ').map((w,i)=>`<span style="--i:${j*3+i}" aria-hidden="true">${w}</span>`).join(' ')).join('<br>');
 
@@ -270,7 +271,7 @@ void main(){vec2 u=(gl_FragCoord.xy-vec2(.5*R.x,0.))/R.y;float dy=(${HOR}-u.y)*$
   float g=f(vec2(x*7.,z*1.3))*.5+f(vec2(x*38.,z*6.))*.5;
   vec3 road=vec3(.33,.355,.38)*(.82+.36*mix(g,.5,smoothstep(8.,45.,z)));
   float L=LX,l2=LX+3.75,e1=LX-3.75,e2=LX+7.5;
-  float ph=mod(z+3.,9.),dash=smoothstep(-aa,aa,ph)*(1.-smoothstep(3.-aa,3.+aa,ph));if(aa>4.)dash=.33;
+  float ph=mod(z+4.5,9.),dash=smoothstep(-aa,aa,ph)*(1.-smoothstep(3.-aa,3.+aa,ph));if(aa>4.)dash=.33;
   float wd=.09,ln=max(smoothstep(wd+ax,wd-ax,abs(x-L)),smoothstep(wd+ax,wd-ax,abs(x-l2)))*dash;
   ln=max(ln,max(smoothstep(wd+ax,wd-ax,abs(x-e1)),smoothstep(wd+ax,wd-ax,abs(x-e2))));
   ln*=.86+.14*g;
@@ -299,21 +300,22 @@ const px=(x,z)=>[W/2+x/z/K*H,H*(1-HOR)+EYEH/z/K*H];
 function signSVG(s){return s?`<circle cx="50" cy="50" r="49" fill="#fff"/><circle cx="50" cy="50" r="41" fill="none" stroke="#d90416" stroke-width="12"/><text x="50" y="66" text-anchor="middle" font-size="46" font-weight="750" fill="#0a1b28">${s}</text>`
  :`<path d="M30 2h40l28 28v40L70 98H30L2 70V30z" fill="#d90416" stroke="#fff" stroke-width="3"/><text x="50" y="61" text-anchor="middle" font-size="31" font-weight="750" fill="#fff">HOLD</text>`}
 function drawOver(n){o2.clearRect(0,0,W,H);
- for(let i=n;i>=1;i--){const z0=9*i-3,z1=9*i,a=px(lineX-.13,z0),b=px(lineX+.13,z0),c=px(lineX+.13,z1),d=px(lineX-.13,z1);
+ {const[x,y]=px(lineX,7);o2.font='650 16px Anek';const w=o2.measureText('nearest: skip').width+20,l=Math.min(x+26,W-w-8);o2.fillStyle='#fff';o2.beginPath();o2.roundRect(l,y-13,w,26,13);o2.fill();o2.fillStyle='#0a1b28';o2.textAlign='left';o2.fillText('nearest: skip',l+10,y+6)}
+ for(let i=n;i>=1;i--){const z0=NEAR+9*i,z1=z0+3,a=px(lineX-.13,z0),b=px(lineX+.13,z0),c=px(lineX+.13,z1),d=px(lineX-.13,z1);
   o2.fillStyle='#c8f400';o2.beginPath();[a,b,c,d].forEach((p,j)=>o2[j?'lineTo':'moveTo'](...p));o2.fill();
-  const gap=EYEH/K*H*(1/(9*i)-1/(9*i+9)),fs=Math.min(34,Math.max(13,gap*.62));
+  const gap=EYEH/K*H*(1/z1-1/(z1+9)),fs=Math.min(34,Math.max(13,gap*.62));
   if(gap>11.5){const y=(b[1]+c[1])/2,wide=b[0]+14+fs*2<W,x=wide?(b[0]+c[0])/2+fs*.95:(a[0]+d[0])/2-fs*.95;o2.font=`700 ${fs}px Anek`;o2.textAlign='center';o2.fillStyle='#0a1b28';o2.beginPath();o2.arc(x,y,fs*.68,0,7);o2.fill();o2.fillStyle='#c8f400';o2.fillText(i,x,y+fs*.31)}}}
 function plan(n){const w=$('#strip').clientWidth,s=w/200,x=m=>(m*s).toFixed(1),off=night>.5?NIGHT_OFF:0,sp=post(n-off);let g='';
  g+=`<defs><linearGradient id="fg"><stop offset="0" stop-color="#dbe8f0" stop-opacity="0"/><stop offset="1" stop-color="#dbe8f0"/></linearGradient></defs><rect y="8" width="${w}" height="38" rx="4" fill="#22394a"/>`;
- for(let i=0;9*i-3<200;i++){const a=Math.max(0,9*i-3),b=9*i;if(i)g+=`<rect x="${x(a)}" y="24" width="${x(b-a)}" height="6" fill="${i<=n?'#c8f400':'#8ea3b2'}"/>`}
+ for(let i=0;NEAR+9*i<198;i++)g+=`<rect x="${x(NEAR+9*i)}" y="24" width="${x(3)}" height="6" fill="${!i?'#fff':i<=n?'#c8f400':'#8ea3b2'}"/>`;
  g+=`<rect x="${x(Math.max(0,V-26))}" y="8" width="${x(Math.min(26,V))}" height="38" fill="url(#fg)"/><rect x="${x(V)}" y="8" width="${Math.max(0,w-V*s)}" height="38" fill="#dbe8f0"/>`;
- g+=`<rect x="0" y="16" width="${Math.max(14,4.4*s)}" height="22" rx="4" fill="#fff"/>`;
+ g+=`<rect x="0" y="16" width="${Math.max(6,3.6*s)}" height="22" rx="4" fill="#fff"/>`;
  g+=`<line class="grip" x1="${x(V)}" x2="${x(V)}" y1="0" y2="54" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="${x(V)}" cy="27" r="11" fill="#fff"/><path d="M${V*s-3} 22l-4 5 4 5M${V*s+3} 22l4 5-4 5" fill="none" stroke="#0a1b28" stroke-width="2"/>`;
  const bar=(y,m,c,t)=>`<rect x="0" y="${y}" width="${x(m)}" height="5" rx="2.5" fill="${c}"/><text x="${Math.min(m*s+9,w-t.length*7.2)}" y="${y+8}" fill="#eef6fb" font-size="${w<600?13.5:16}">${t}</text>`;
  g+=bar(70,120,V<120?'#ff5a5f':'#8ea3b2',w<600?'75 needs 120 m':'75 km/h needs 120 m to stop');
  g+=sp&&sp<75?bar(95,need(sp),'#c8f400',w<600?`${sp} needs ${Math.ceil(need(sp))} m`:`${sp} km/h needs ${Math.ceil(need(sp))} m to stop`):`<text x="0" y="104" fill="#eef6fb" font-size="${w<600?13.5:16}">${sp?'The limit already in force is safe at this distance':'No speed on the card stops in time'}</text>`;
  $('#plan').setAttribute('viewBox',`0 0 ${w} 118`);$('#plan').innerHTML=g}
-function state(){const n=Math.floor(V/9+1e-6),nt=night>.5,key=[Math.round(V*4),nt].join();if(key===shown)return;shown=key;
+function state(){const n=seen(V),nt=night>.5,key=[Math.round(V*4),nt].join();if(key===shown)return;shown=key;
  const m=nt?n-NIGHT_OFF:n,sp=post(m),r=$('#right');
  if(r.dataset.s!==String(sp)){r.dataset.s=sp;$('#sign').innerHTML=signSVG(sp);$('#sign').setAttribute('aria-label',sp?sp+' kilometres an hour':'Hold traffic');r.classList.add('tick');setTimeout(()=>r.classList.remove('tick'),180)}
  $('#under').textContent=sp===75?'The card agrees':sp?'What the card says':'Hold traffic, follow the operator’s rule';
@@ -322,11 +324,13 @@ function state(){const n=Math.floor(V/9+1e-6),nt=night>.5,key=[Math.round(V*4),n
  drawOver(n);plan(n)}
 let t0=performance.now(),vis=true;
 function frame(t){requestAnimationFrame(frame);if(!vis||!$('#road').classList.contains('on'))return;
- const s=(t-t0)/1000;if(!touched&&!calm&&s>1.6)want=Math.max(47,160-(s-1.6)*26);
+ const s=(t-t0)/1000;if(!touched&&!calm&&s>1.6)want=Math.max(54,160-(s-1.6)*26);
  V+=(want-V)*(calm||touched?1:.12);night+=(wantNight-night)*(calm?1:.14);state();
  if(gl){gl.uniform2f(U.R,$('#gl').width,$('#gl').height);gl.uniform1f(U.V,V);gl.uniform1f(U.N,night);gl.uniform1f(U.T,calm?0:s);gl.uniform1f(U.LX,lineX);gl.drawArrays(gl.TRIANGLES,0,3)}
  if(!touched)$('#v').value=V}
-if(calm)want=V=47;
+if(calm)want=V=54;
+/* scrolling closes the fog to a halt, then lifts it again */
+addEventListener('scroll',()=>{const q=$('#pin').getBoundingClientRect(),run=q.height-hero.clientHeight,p=-q.top/run;if(!$('#road').classList.contains('on')||calm||p<=0||p>=1.05||run<9)return;touched=true;want=p<.4?54-p/.4*30:24+Math.min(1,(p-.4)/.5)*130;$('#v').value=want},{passive:true});
 $('#v').oninput=e=>{touched=true;want=+e.target.value};
 const light=n=>()=>{wantNight=n;hero.classList.toggle('night',!!n);document.body.classList.toggle('dk',!!n);$('#day').setAttribute('aria-pressed',!n);$('#nite').setAttribute('aria-pressed',!!n)};
 $('#day').onclick=light(0);$('#nite').onclick=light(1);
@@ -418,7 +422,7 @@ function charts(){const w=Math.max(330,$('#p1').parentElement.clientWidth-70),L=
  const ci=9;g+=`<line x1="${x(ci)}" x2="${x(ci)}" y1="6" y2="${y(0)}" stroke="#d90416" stroke-width="2" stroke-dasharray="5 4"/><text x="${x(ci)+8}" y="16" font-size="15" font-weight="600">pile-up reported</text>`;
  g+=`<path d="M${m.map(([,v],i)=>`${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join('L')}" fill="none" stroke="var(--local)" stroke-width="2.5" stroke-linejoin="round"/>`;
  m.forEach(([t,v],i)=>g+=`<g data-tip="${t}: ${v.toLocaleString('en-IN')} m at Delhi airport"><rect x="${x(i)-9}" y="10" width="18" height="${h-40}" fill="transparent"/><circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="var(--local)"/></g>`);
- g+=`<text x="50" y="${y(m[0][1])-12}" font-size="15" font-weight="600">Delhi airport visibility, metres</text>`;
+ if(w>=600)g+=`<text x="50" y="${y(m[0][1])-12}" font-size="15" font-weight="600">Delhi airport visibility, metres</text>`;
  $('#p2').setAttribute('viewBox',`0 0 ${w} ${h}`);$('#p2').innerHTML=g}
 addEventListener('pointermove',e=>{const t=e.target.closest?.('[data-tip]'),b=$('#tip');if(!t){b.style.opacity=0;return}b.textContent=t.dataset.tip;b.style.opacity=1;b.style.left=Math.min(e.clientX+14,innerWidth-290)+'px';b.style.top=e.clientY+16+'px'});
 
