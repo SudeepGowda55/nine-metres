@@ -4,8 +4,9 @@ The Yamuna Expressway fog limit is one number for the season. Nine Metres is a p
 
 Fog and mist crashes killed 17,015 people in India in 2025, says the road ministry ([Road Accidents in India 2025](https://morth.gov.in/backend/documents/uploaded/Road%20Accidents%20in%20India%202025.pdf), Table 3.8). The Yamuna Expressway authority was [reported in December 2025](https://indianmasterminds.com/news/yamuna-expressway-fog-safety-vehicle-halt-supreme-court-169113) as stopping vehicles when visibility falls below 50 metres. None of the reports we read says how a crew should check that. We have press reports, not the order texts, and we do not know if the rule applies again this winter.
 
+https://github.com/user-attachments/assets/a7f586bb-e764-4703-b1e4-c3e02db272ba
+
 - Live page: https://nine-metres.vercel.app
-- Demo video, under two minutes: https://github.com/SudeepGowda55/nine-metres/blob/main/docs/nine-metres-demo.mp4
 - Code: https://github.com/SudeepGowda55/nine-metres
 
 Entry for the Road Safety Innovation Challenge and Hackathon 2027 (IIT Madras). Theme: Safer Speeds on Rural Roads and Highways. First place to use it: the Yamuna Expressway, Greater Noida to Agra.
