@@ -5,6 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nine Metres: count the dashes, post the speed</title>
 <meta name="description" content="The Yamuna Expressway fog limit is one number for the season. Nine Metres lets a stopped patrol crew, by counting lane dashes to six, tell the control room whether to keep the limit, post 40 or stop traffic.">
+<link rel="canonical" href="https://nine-metres.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nine Metres">
+<meta property="og:url" content="https://nine-metres.vercel.app/">
+<meta property="og:title" content="Nine Metres: count the dashes, post the speed">
+<meta property="og:description" content="A printed card that lets a stopped patrol crew check fog against the 50 metre halt rule and the speed limit, by counting lane dashes to six.">
+<meta property="og:image" content="https://nine-metres.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="A drawn expressway in fog with six lane dashes counted. The posted sign says 75, the card says 40.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Nine Metres: count the dashes, post the speed">
+<meta name="twitter:description" content="A printed card that lets a stopped patrol crew check fog against the 50 metre halt rule and the speed limit, by counting lane dashes to six.">
+<meta name="twitter:image" content="https://nine-metres.vercel.app/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a1b28'/%3E%3Cpath d='M16 27v-6M16 17v-4M16 10V8' stroke='%23c8f400' stroke-width='4'/%3E%3C/svg%3E">
 <style>
 @font-face{font-family:Anek;src:url(data:font/woff2;base64,__FONT__) format("woff2");font-weight:100 800;font-stretch:75% 125%}
@@ -202,7 +216,7 @@ footer{border-top:1px solid var(--line);font-size:16px}footer .wrap{padding-top:
  <p>An airport stands in for the road. The local reading is the same airport sensor half an hour earlier, so it is the best case for a crew. We chose the three answers and the watch hours after seeing these same winters, so none of this is a fresh test. <b>These tests do not test a person counting dashes.</b></p></div>
  <div class="fails gap" id="fails"></div>
 
- <div class="slab rise"><h3>Against simpler rules</h3>
+ <div class="slab rise"><h3>Read every 30 minutes, the card is safer than the halt rule alone at every site</h3>
   <p class="muted">Daylight fog readings, 07:00 to 18:00. First figure: share given an unsafe speed. In brackets: share where the rule stops traffic. Stopping always scores as safe, so read the two together. No reading comes before 07:00, so 75 stays up for the first half hour of a foggy morning.</p>
   <div class="scroll"><table id="t2"></table></div>
   <p class="muted" id="n2" style="margin-top:12px"></p></div>
@@ -222,7 +236,7 @@ footer{border-top:1px solid var(--line);font-size:16px}footer .wrap{padding-top:
   <div class="scroll"><table id="t3"></table></div>
   <p class="muted" style="margin-top:12px">This is why version one is for daylight only. The 1.6 is an assumption, not a measurement. Airport readings cluster at 0, 48 and 97 metres, which hides small errors. This is not evidence that miscounts are harmless.</p></div>
 
- <div class="slab rise"><h3>Why a distant weather feed is not enough</h3>
+ <div class="slab rise"><h3>A local reading was safer than every distant airport feed we tried</h3>
   <p class="muted">The same card fed by another airport instead of a local reading, day and night. We tried every bundled airport as the feed for every other. Lines show the 95% range for the local reading when whole nights are resampled.</p>
   <div class="key"><span><i style="background:var(--local)"></i>Local reading, 30 minutes old</span><span><i style="background:var(--feed)"></i>Nearest airport that could be scored</span><span><i style="background:#fff;border:2px solid var(--feed)"></i>Every other airport</span></div>
   <svg id="p1" class="plot"></svg>
@@ -367,8 +381,8 @@ function make(){const road=esc($('#fRoad').value.trim()),limit=+$('#fLimit').val
  const s=share(site,limit,a,b),R=rowsFor(limit,c,halt),mk=R[0].mk,low=R[R.length-1].up+1,ro=D.rules.find(r=>r.site===site);
  $('#siteNote').textContent=s.n?`${s.n.toLocaleString('en-IN')} readings on these dates over four winters. Pick the nearest airport.`:'No readings on these dates: records cover November to February.';
  const hist=s.n?`At ${site} airport, ${p1(s.k/s.n)} of readings on these dates over the last four winters were too short for ${limit} km/h (${s.k.toLocaleString('en-IN')} of ${s.n.toLocaleString('en-IN')}).${s.miss?` ${s.miss} of the days in this order have no records here.`:''} The airport is not the road. It shows how often such fog comes to the area.`:'The bundled records do not cover these dates.';
- const whatHi=r=>r.mk?`${r.mk} मी वाला निशान`:!r.lo?`${r.up} या कम धारियाँ`:r.up?(r.up>r.lo?`${r.lo} से ${r.up} धारियाँ`:`${r.lo} धारियाँ`):`निशान नहीं, पर ${r.lo} या अधिक धारियाँ`;
- const tr=hi=>R.map((x,i)=>`<tr><td>${hi?whatHi(x):what(x)}</td><td>${x.m?`${x.m} ${hi?'मी':'m'}`:hi?'पुष्टि नहीं':'not proved'}</td><td class="${x.v?'':'bad'}">${x.v||(hi?'रोकें':'HALT')}${i?'':` <small>${hi?'(कोई बदलाव नहीं)':'(no change)'}</small>`}</td></tr>`).join('');
+ const whatHi=r=>r.mk?`${r.mk} मी वाला मार्कर`:!r.lo?`${r.up} या कम पट्टियाँ`:r.up?(r.up>r.lo?`${r.lo} से ${r.up} पट्टियाँ`:`${r.lo} पट्टियाँ`):`मार्कर नहीं दिखा, पर ${r.lo} या ज़्यादा पट्टियाँ`;
+ const tr=hi=>R.map((x,i)=>`<tr><td>${hi?whatHi(x):what(x)}</td><td>${x.m?`${x.m} ${hi?'मी':'m'}`:hi?'पुष्टि नहीं':'not proved'}</td><td class="${x.v?'':'bad'}">${x.v||(hi?'ट्रैफ़िक रोकें':'HALT')}${i?'':` <small>${hi?'(कोई बदलाव नहीं)':'(no change)'}</small>`}</td></tr>`).join('');
  $('#sheets').innerHTML=`
 <article class="sheet"><p class="stamp">DRAFT, for the authority to review. Not an order until signed.</p>
 <h3>Amendment to the winter speed limit</h3><p><b>${road}</b>, ${say(a)} to ${say(b)}</p>
@@ -388,10 +402,10 @@ function make(){const road=esc($('#fRoad').value.trim()),limit=+$('#fLimit').val
 <ul><li>Daylight only, 07:00 to 18:00. Count only when stopped, never while moving.</li><li>No marker at this bay? Then never keep ${limit}. Post ${R[1].v} at most.</li><li>This card assumes one dash every ${c} m. Check it at each bay in clear weather.</li><li>Never step into the lane. Not for rain, faded lines, ramps or junctions.</li></ul></article>
 
 <article class="sheet a5" lang="hi"><p class="stamp">मसौदा, प्राधिकरण की समीक्षा के लिए</p><h3>कोहरा कार्ड: ${road}</h3>
-<p><b>तय जगह पर रुकें। ${mk} मी वाला निशान देखें। न दिखे तो सबसे पास की धारी छोड़ें और उसके आगे की पूरी दिखने वाली धारियाँ गिनें।</b></p>
-<table class="cardt"><thead><tr><th>क्या दिख रहा है</th><th>कम से कम दूरी</th><th>गति, किमी/घंटा</th></tr></thead><tbody>${tr(1)}</tbody></table>
-<p class="halt">${low-1} या कम: ${halt?'50 मीटर की पुष्टि नहीं होती। संचालक का 50 मीटर से कम वाला नियम लागू करें।':'यहाँ कोई गति सुरक्षित नहीं। नियंत्रण कक्ष से यातायात रुकवाएँ।'}</p>
-<ul><li>केवल दिन में, 07:00 से 18:00। रुककर ही गिनें, चलते वाहन से नहीं।</li><li>इस जगह निशान नहीं है? तब ${limit} न रखें। अधिकतम ${R[1].v}।</li><li>यह कार्ड मानता है कि हर ${c} मीटर पर एक धारी है। साफ़ मौसम में हर जगह जाँचें।</li><li>लेन में पैदल न जाएँ। बारिश, मिटी हुई लाइनों, रैंप या चौराहों के लिए नहीं।</li></ul></article>
+<p><b>तय जगह पर गाड़ी रोकें। देखें कि ${mk} मी वाला मार्कर दिख रहा है या नहीं। न दिखे तो लेन की सबसे पास वाली सफ़ेद पट्टी छोड़ें और उसके आगे जो पट्टियाँ पूरी दिखें, उन्हें गिनें।</b></p>
+<table class="cardt"><thead><tr><th>क्या दिख रहा है</th><th>कम से कम इतनी दूर तक दिखता है</th><th>बोर्ड पर गति सीमा, किमी/घंटा</th></tr></thead><tbody>${tr(1)}</tbody></table>
+<p class="halt">${low-1} या कम पट्टियाँ: ${halt?'50 मीटर तक दिखने की पुष्टि नहीं होती। संचालक का 50 मीटर से कम वाला नियम लागू होता है।':'इस कार्ड की कोई गति सुरक्षित नहीं। कंट्रोल रूम से ट्रैफ़िक रोकने को कहें।'}</p>
+<ul><li>केवल दिन में, 07:00 से 18:00 तक। गाड़ी रोककर ही गिनें, चलती गाड़ी से कभी नहीं।</li><li>इस जगह मार्कर लगा ही नहीं है? तब ${limit} कभी न रखें। ज़्यादा से ज़्यादा ${R[1].v} लगवाएँ।</li><li>यह कार्ड हर ${c} मीटर पर एक पट्टी मानकर बना है। साफ़ मौसम में गिनती वाली हर जगह पर यह दूरी जाँचें।</li><li>पैदल लेन में कभी न जाएँ। यह कार्ड बारिश, मिटी हुई लाइनों, रैंप या जंक्शन के लिए नहीं है।</li></ul></article>
 
 <article class="sheet"><p class="stamp">DRAFT, for the authority to review</p><h3>Watch roster and log</h3><p><b>${road}</b>, ${say(a)} to ${say(b)}</p>
 <table style="margin:14px 0"><thead><tr><th>Dates</th><th>Watch hours, one reading every 30 minutes</th></tr></thead><tbody><tr><td>15 December to 15 February</td><td>07:00 to 10:00, then on until the marker is seen or 18:00</td></tr><tr><td>All other dates in the order</td><td>Start when a crew or the control room reports fog, 07:00 to 18:00</td></tr></tbody></table>
@@ -407,7 +421,7 @@ const tab=(id,h,r)=>$(id).innerHTML=`<thead><tr>${h.map(x=>`<th>${x}</th>`).join
 const two=x=>`${pc(x[0])} <span class="muted">/ ${p1(x[1])}</span>`,held=x=>`${pc(x.unsafe)} <span class="muted">(${pc(x.held)})</span>`;
 tab('#t2',['Rule',...R2.map(r=>`${r.site}, ${r.fog} readings`),'Clear readings slowed'],[['flat60','Flat 60 all winter'],['flat30','Flat 30 all winter'],['halt75','75, and stop traffic below 50 m'],['five','Our first card: five speeds, no halt rule'],['five_halt','Our first card with the halt rule'],['card','The card, every 30 minutes, all daylight'],['no_halt_rule','The card on a road with no halt rule'],['run','The card in its watch hours, 75 otherwise']].map(([k,t])=>[k==='card'||k==='run'?`<b>${t}</b>`:t,...R2.map(r=>held(r.rules[k])),k.startsWith('flat')?'100%':rng1(R2.map(r=>r.rules[k].slowed))]));
 document.querySelectorAll('#t2 tbody tr').forEach((r,i)=>r.classList.toggle('me',i===5||i===7));
-$('#n2').textContent=`We dropped our five-speed card because these three answers were slightly safer at every site. It gives up the 50 and 60 rows, so traffic in lighter fog moves slower. Posting 30 instead of 40 in the middle row scores the same here, so the 40 rests on the IRC stopping distance, not on this test. ${rng(R2.map(r=>r.near50))} of these fog readings are 48 m, two metres under the halt line, so the share of traffic stopped depends heavily on that line. Without the 120 m marker every clear reading is slowed to 40. From 07:30, once readings are running, the card's unsafe share is ${rng(R2.map(r=>r.running))}. In its watch hours only, the card is less safe by day than a flat 30 at ${R2.filter(r=>r.rules.run.unsafe>r.rules.flat30.unsafe).map(r=>r.site).join(', ')}.`;
+$('#n2').textContent=`Read every 30 minutes, the card slows ${rng1(R2.map(r=>r.rules.card.slowed))} of clear readings, against 100% for a flat 30. We dropped our five-speed card because these three answers were slightly safer at every site. It gives up the 50 and 60 rows, so traffic in lighter fog moves slower. Posting 30 instead of 40 in the middle row scores the same here, so the 40 rests on the IRC stopping distance, not on this test. ${rng(R2.map(r=>r.near50))} of these fog readings are 48 m, two metres under the halt line, so the share of traffic stopped depends heavily on that line. Without the 120 m marker every clear reading is slowed to 40. From 07:30, once readings are running, the card's unsafe share is ${rng(R2.map(r=>r.running))}. In its watch hours only, the card is less safe by day than a flat 30 at ${R2.filter(r=>r.rules.run.unsafe>r.rules.flat30.unsafe).map(r=>r.site).join(', ')}, and less safe than the halt rule read all day at ${R2.filter(r=>r.rules.run.unsafe>r.rules.halt75.unsafe).map(r=>r.site).join(', ')}.`;
 tab('#t3',['Site','Day: reads half','Day: reads true','Day: reads 1.3 times','Day: reads 1.6 times','Night: reads true','Night: reads 1.6 times'],D.misreads.map(r=>[r.site,...['0.5','1','1.3','1.6'].map(k=>two(r.day[k])),...['1','1.6'].map(k=>two(r.night[k]))]));
 tab('#t4',['Site','Daylight fog readings watched','Watch hours a winter','Halt hours in the watch, a winter','Fog readings at night','Day and night, card: unsafe','Day and night, flat 30: unsafe'],R2.map(r=>[r.site,pc(r.caught),Math.round(r.watch_hours),Math.round(r.halt_hours),pc(r.dark),`<span class="bad">${pc(r.whole.run)}</span>`,pc(r.whole.flat30)]));
 tab('#t5',['Site','30 minutes','60 minutes','90 minutes','120 minutes'],R2.map(r=>[r.site,...['30','60','90','120'].map(k=>pc(r.stale[k]))]));
