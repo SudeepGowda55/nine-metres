@@ -73,7 +73,7 @@ table{{font-size:9.7pt;margin:7pt 0;break-inside:avoid}}th,td{{padding:2.6pt 8pt
 <p>The expressway already has message signs that show weather and speed warnings, 24-hour patrol vehicles with mobile radio, and a central control centre.{c(10)} The missing piece is a number for them to pass along.</p>
 
 <h2>Proposed solution</h2>
-<img src="img/road-crop.jpg" style="width:132mm"><p class="cap">The working page. A drawn road, for illustration: five dashes counted, 45 metres seen, the card says 40.</p>
+<img src="img/road-crop.jpg" style="width:92mm"><p class="cap">The working page. A drawn road, for illustration: five dashes counted past the nearest, so at least 45 metres seen, and the card says 40.</p>
 <p>IRC standard lane lines are a 3 metre mark and a 6 metre gap, so dashes repeat every nine metres.{c(4)} The road is its own ruler. The crew counts, looks at a printed card and calls the control room, which changes the sign.</p>
 <table><thead><tr><th>Whole dashes seen, not counting the nearest</th><th>Seen, at least</th><th>Highest speed to post, km/h</th></tr></thead><tbody>{cards}</tbody></table>
 <ul><li><b>Skip the nearest dash.</b> If you count it, five dashes can mean only 39 metres. If you skip it, five whole dashes always mean at least 45.</li>
@@ -97,7 +97,7 @@ table{{font-size:9.7pt;margin:7pt 0;break-inside:avoid}}th,td{{padding:2.6pt 8pt
 <p><b>The harder baseline is a plain lower limit.</b> We added this after seeing the first test.</p>
 <table><thead><tr><th>Site</th><th>Flat 60: unsafe</th><th>Flat 30: unsafe</th><th>Local: unsafe</th><th>Clear readings slowed by local</th><th>Fog readings</th></tr></thead><tbody>{flat}</tbody></table>
 <p>A flat 60 or 30 slows every clear hour of the winter. The local reading slows {slow} of them. A flat 30 comes close on safety at Delhi and Lucknow and <b>wins at Patna</b>.</p>
-<p><b>The Mathura night.</b> Thirteen people died in a pile-up near milestone 127 at about 4:30 am on 16 December 2025, in dense fog.{c(12)} Delhi airport recorded {at430:,} metres at that time. The airport did not show the fog on the road. This does not show that a card would have prevented the crash.</p>
+<p><b>The Mathura night.</b> At least 13 people died in a pile-up near milestone 127 at about 4:30 am on 16 December 2025, in dense fog.{c(12)} Delhi airport recorded {at430:,} metres at that time. The airport did not show the fog on the road. This does not show that a card would have prevented the crash.</p>
 <p><b>Feasible now:</b> printed cards, existing patrols, existing signs. The code needs only Python 3, and one command repeats every number: <b>python3 build.py</b>.</p>
 
 <h2>Where it fails</h2>
