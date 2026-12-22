@@ -4,17 +4,21 @@ import base64
 import csv
 import datetime as dt
 import json
+import math
 import pathlib
 import random
-from collections import Counter, defaultdict
+import statistics
+from collections import defaultdict
 
 import card
 
 ROOT = pathlib.Path(__file__).parent
 NAMES = {'VIDP': 'Delhi', 'VILK': 'Lucknow', 'VIAR': 'Amritsar', 'VEBN': 'Varanasi', 'VEPT': 'Patna', 'VIJP': 'Jaipur',
          'VIAG': 'Agra', 'VICG': 'Chandigarh', 'VIDD': 'Delhi Safdarjung', 'VEGY': 'Gaya'}
+PLACE = {'VIDP': (28.567, 77.117), 'VILK': (26.761, 80.889), 'VIAR': (31.633, 74.867), 'VEBN': (25.452, 82.859), 'VEPT': (25.591, 85.088),
+         'VIJP': (26.824, 75.812), 'VIAG': (27.156, 77.961), 'VICG': (30.677, 76.789), 'VIDD': (28.583, 77.211), 'VEGY': (24.744, 84.951)}
 FOG = card.need(75)                      # 120 m: below this, 75 km/h cannot stop in time
-TEST = range(2022, 2026)                 # winters 2022-23 to 2025-26; earlier winters only build the watch table
+TEST = range(2022, 2026)                 # winters 2022-23 to 2025-26
 HALF = dt.timedelta(minutes=30)
 FULL = ('VIDP', 'VILK', 'VIAR', 'VEBN', 'VEPT')
 
@@ -41,6 +45,15 @@ def count(m):
     return int(m // card.CYCLE)
 
 
+def answer(m, **kw):
+    """What the card says to a stopped crew that can see exactly m metres."""
+    return card.post(count(m), m >= FOG, **kw)
+
+
+def day(t):
+    return 7 <= t.hour < 18
+
+
 def unsafe(speed, m):
     return card.need(speed) > m
 
@@ -65,24 +78,10 @@ def interval(fog, speed_at, seed):
     return [s[25], s[974]], len(v)
 
 
-def test1():
-    """Must the reading be local? One airport stands in for the road. Rule fixed before the first run."""
-    out = []
-    for a, b, km in (('VIDP', 'VIJP', 235), ('VILK', 'VEBN', 285), ('VIAR', 'VICG', 200), ('VEBN', 'VILK', 285),
-                     ('VEPT', 'VEGY', 90), ('VIAG', 'VIDP', 180), ('VICG', 'VIAR', 200), ('VIDD', 'VIDP', 12)):
-        site, far = NOW[a], NOW[b]
-        x = [(t, m) for t, m in site.items() if t - HALF in site and t in far]
-        fog = [(t, m) for t, m in x if m < FOG]
-        row = {'site': NAMES[a], 'feed_from': NAMES[b], 'km': km, 'readings': len(x), 'fog': len(fog)}
-        if len(fog) >= 20:
-            feed = lambda t: card.post(count(far[t]))
-            local = lambda t: card.post(count(site[t - HALF]))
-            for key, f in (('feed', feed), ('local', local)):
-                u, n = score(x, f)
-                ci, nights = interval(fog, f, a + key)
-                row.update({key: u, key + '_needless': n, key + '_ci': ci, 'nights': nights})
-        out.append(row)
-    return out
+def km(a, b):
+    """Straight-line distance between two airports."""
+    (x, y), (u, v) = (map(math.radians, PLACE[s]) for s in (a, b))
+    return round(12742 * math.asin(math.sqrt(math.sin((u - x) / 2) ** 2 + math.cos(x) * math.cos(u) * math.sin((v - y) / 2) ** 2)))
 
 
 def paired(s):
@@ -90,71 +89,88 @@ def paired(s):
     return [(t, m) for t, m in o.items() if t - HALF in o]
 
 
-def test2():
-    """Against simple flat limits. Added after Test 1 was seen."""
+def feeds():
+    """Would a distant airport feed do? Day and night. Every bundled airport is tried as the feed for every other."""
     out = []
-    for s in FULL:
-        o, x = NOW[s], paired(s)
-        row = {'site': NAMES[s], 'readings': len(x), 'fog': sum(m < FOG for _, m in x)}
-        for key, f in (('flat60', lambda t: 60), ('flat30', lambda t: 30),
-                       ('local', lambda t: card.post(count(o[t - HALF])))):
-            row[key], row[key + '_needless'] = score(x, f)
-        row['dark'] = sum(t.hour >= 18 or t.hour < 7 for t, m in x if m < FOG) / row['fog']
-        row['zero'] = sum(m < 30 for _, m in x) / row['fog']
+    for a in FULL + ('VIAG', 'VICG'):
+        site, x = NOW[a], paired(a)
+        local = lambda t: answer(site[t - HALF])
+        fog = [(t, m) for t, m in x if m < FOG]
+        ci, nights = interval(fog, local, a + 'local')
+        row = {'site': NAMES[a], 'fog': len(fog), 'nights': nights, 'local': score(x, local)[0], 'local_ci': ci, 'feeds': [], 'skipped': []}
+        for b in sorted((b for b in NAMES if b != a), key=lambda b: km(a, b)):
+            y = [(t, m) for t, m in x if t in NOW[b]]
+            n = sum(m < FOG for _, m in y)
+            if n < 20:
+                row['skipped'].append({'from': NAMES[b], 'km': km(a, b), 'fog': n})
+            else:
+                row['feeds'].append({'from': NAMES[b], 'km': km(a, b), 'fog': n, 'unsafe': score(y, lambda t: answer(NOW[b][t]))[0]})
+        u = [f['unsafe'] for f in row['feeds']]
+        row.update(best=min(u), median=statistics.median(u), worst=max(u))
         out.append(row)
     return out
 
 
-def misread(s, k, margin, wobble=2):
-    """The crew sees dashes out to k x the true distance and miscounts by up to 2."""
-    o, x, rnd = NOW[s], paired(s), random.Random(f'{s}{k}{margin}')
-    said = {t: card.post(max(0, count(k * o[t - HALF]) + rnd.randint(-wobble, wobble)), margin=margin) for t, _ in x}
+def starts(t):
+    """The fixed watch: 07:00 to 10:00, 15 December to 15 February."""
+    return ((12, 15) <= (t.month, t.day) or (t.month, t.day) <= (2, 15)) and 7 <= t.hour < 10
+
+
+def watched(o):
+    """Times a crew takes a reading: the fixed watch, then on through daylight until the marker is seen."""
+    on = set()
+    for t in sorted(o):
+        if day(t) and (starts(t) or (t - HALF in on and o[t - HALF] < FOG)):
+            on.add(t)
+    return on
+
+
+def rules():
+    """Daylight readings only, because the card is not used at night. Every rule but the flat limits uses the same
+    local reading, 30 minutes old. A rule that stops traffic is always scored as safe, so `held` is reported beside it."""
+    out = []
+    for s in FULL:
+        o, on = NOW[s], watched(NOW[s])
+        every, x = paired(s), [(t, m) for t, m in paired(s) if day(t)]
+        was = lambda t: o[t - HALF]
+        run = lambda t: answer(was(t)) if t - HALF in on else 75
+        fog = [(t, m) for t, m in x if m < FOG]
+        row = {'site': NAMES[s], 'fog': len(fog), 'clear': len(x) - len(fog), 'rules': {}}
+        for key, f in (('flat60', lambda t: 60), ('flat30', lambda t: 30),
+                       ('halt75', lambda t: 75 if count(was(t)) >= card.dashes(card.HALT_BELOW) else card.HOLD),
+                       ('five', lambda t: card.five_speeds(count(was(t)))),
+                       ('five_halt', lambda t: card.five_speeds(count(was(t))) if count(was(t)) >= card.dashes(card.HALT_BELOW) else card.HOLD),
+                       ('card', lambda t: answer(was(t))), ('no_halt_rule', lambda t: answer(was(t), halt_rule=False)),
+                       ('no_marker', lambda t: card.post(count(was(t)), False)), ('run', run)):
+            u, slow = score(x, f)
+            row['rules'][key] = {'unsafe': u, 'slowed': slow, 'held': sum(f(t) == card.HOLD for t, _ in fog) / len(fog)}
+        row['stale'] = {}
+        for mins in (30, 60, 90, 120):
+            back = dt.timedelta(minutes=mins)
+            row['stale'][str(mins)] = score([(t, m) for t, m in o.items() if day(t) and t - back in o], lambda t: answer(o[t - back]))[0]
+        allfog = [(t, m) for t, m in every if m < FOG]
+        row['dark'] = sum(not day(t) for t, _ in allfog) / len(allfog)
+        row['whole'] = {'fog': len(allfog), 'run': score(every, run)[0], 'flat30': score(every, lambda t: 30)[0]}
+        # half an hour per reading, four winters, gaps in the record not filled
+        hours = lambda ts: sum(1 for _ in ts) / 2 / len(TEST)
+        row['watch_hours'] = hours(on)
+        row['halt_hours'] = hours(t for t in on if answer(o[t]) == card.HOLD)
+        row['near50'] = sum(45 <= m < 50 for _, m in fog) / len(fog)
+        row['caught'] = sum(t in on for t, _ in fog) / len(fog)
+        out.append(row)
+    return out
+
+
+def misread(s, k, when, wobble=2):
+    """The crew sees dashes and the marker out to k x the true distance, and miscounts by up to 2."""
+    o, x, rnd = NOW[s], [(t, m) for t, m in paired(s) if when(t)], random.Random(f'{s}{k}')
+    said = {t: card.post(max(0, count(k * o[t - HALF]) + rnd.randint(-wobble, wobble)), k * o[t - HALF] >= FOG) for t, _ in x}
     return score(x, said.get)
 
 
-def test3():
-    ks, margins = (.5, 1, 1.3, 1.6), (0, 2, 4, 6)
-    return {'day': [{'site': NAMES[s], 'k': {str(k): misread(s, k, 0) for k in ks}} for s in FULL],
-            'night': [{'site': NAMES[s], 'margin': {str(m): misread(s, 1.6, m) for m in margins}} for s in FULL]}
-
-
-def cell(t):
-    return f'{t.month}-{int(t.day > 15)}-{t.hour}'
-
-
-def in_window(t):
-    return (12, 15) <= (t.month, t.day) or (t.month, t.day) <= (2, 15)
-
-
-def simple(t):
-    return in_window(t) and (t.hour >= 22 or t.hour < 10)
-
-
-def risk(o):
-    n, k = Counter(map(cell, o)), Counter(cell(t) for t, m in o.items() if m < FOG)
-    return {c: k[c] / n[c] for c in n}
-
-
-def watch(o, on):
-    fog = [t for t, m in o.items() if m < FOG]
-    return {'hours': sum(map(on, o)) / len(o), 'caught': sum(map(on, fog)) / len(fog) if fog else None}
-
-
-def test4():
-    """When should crews watch? The table is used only where it beat the simple rule by 5 points or more on
-    winters 2020-22, using a table made from the winters before those. 2022-26 then scores it."""
-    out = []
-    for s in FULL + ('VIJP',):
-        old = {t: m for t, m in ALL[s].items() if winter(t) < 2022}
-        early = risk({t: m for t, m in old.items() if winter(t) < 2020})
-        late = {t: m for t, m in old.items() if winter(t) >= 2020}
-        table = risk(old)
-        pick = (watch(late, lambda t: early.get(cell(t), 0) >= .05)['caught'] or 0) >= watch(late, simple)['caught'] + .05
-        o = NOW[s]
-        out.append({'site': NAMES[s], 'fog': sum(m < FOG for m in o.values()), 'simple': watch(o, simple),
-                    'table': {str(c): watch(o, lambda t: table.get(cell(t), 0) >= c) for c in (.02, .05, .10)},
-                    'use_table': pick, 'cells': sorted(c for c, r in table.items() if r >= .05) if pick else []})
-    return out
+def misreads():
+    return [{'site': NAMES[s], 'day': {str(k): misread(s, k, day) for k in (.5, 1, 1.3, 1.6)},
+             'night': {str(k): misread(s, k, lambda t: not day(t)) for k in (1, 1.6)}} for s in FULL]
 
 
 def exposure():
@@ -172,14 +188,6 @@ def exposure():
     return {'limits': limits, 'days': out}
 
 
-def core_window():
-    out = {}
-    for s in FULL + ('VIJP',):
-        w = [m for t, m in NOW[s].items() if in_window(t)]
-        out[NAMES[s]] = sum(m < FOG for m in w) / len(w)
-    return out
-
-
 def night_of(code, day, first, last):
     return [[t.strftime('%H:%M'), round(m)] for t, m in sorted(NOW[code].items()) 
             if t.date().isoformat() == day and first <= t.strftime('%H:%M') <= last]
@@ -187,11 +195,9 @@ def night_of(code, day, first, last):
 
 if __name__ == '__main__':
     results = {
-        'card': card.rows(), 'stop': card.STOP, 'fog_below_m': FOG,
-        'readings': {NAMES[s]: len(o) for s, o in NOW.items()},
-        'values': dict(Counter(round(m) for s in FULL for m in NOW[s].values() if m < FOG).most_common()),
-        'test1': test1(), 'test2': test2(), 'test3': test3(), 'test4': test4(),
-        'core_window': core_window(), 'mathura': night_of('VIDP', '2025-12-16', '00:00', '09:30'), 'exposure': exposure()}
+        'stop': card.STOP, 'fog_below_m': FOG, 'halt_below_m': card.HALT_BELOW,
+        'readings': {NAMES[s]: len(o) for s, o in NOW.items()}, 'rules': rules(), 'misreads': misreads(), 'feeds': feeds(),
+        'mathura': night_of('VIDP', '2025-12-16', '00:00', '09:30'), 'exposure': exposure()}
     (ROOT / 'results.json').write_text(json.dumps(results, indent=1))
     template = ROOT / 'page.html'
     if template.exists():
@@ -199,21 +205,24 @@ if __name__ == '__main__':
         page = template.read_text().replace('__FONT__', font).replace('__DATA__', json.dumps(results, separators=(',', ':')))
         (ROOT / 'index.html').write_text(page)
 
-    pc = lambda x: '-' if x is None else f'{100 * x:.0f}%'
-    print('Test 1  share of fog readings given an unsafe speed (local = same sensor 30 min earlier, best case)')
-    for r in results['test1']:
-        print(f"  {r['site']:17} feed {r['feed_from']:11}", end=' ')
-        print(f"feed {pc(r['feed'])}  local {pc(r['local'])}  n={r['fog']}" if 'local' in r else 'too few fog readings, not scored')
-    print('Test 2  flat 60 / flat 30 / local')
-    for r in results['test2']:
-        print(f"  {r['site']:10} {pc(r['flat60'])} / {pc(r['flat30'])} / {pc(r['local'])}   n={r['fog']}  needless {100*r['local_needless']:.1f}%")
-    print('Test 3  no margin, crew sees k x the true distance:', ' '.join(results['test3']['day'][0]['k']))
-    for r in results['test3']['day']:
-        print(f"  {r['site']:10}", '  '.join(f'{pc(a)}/{100*b:.1f}%' for a, b in r['k'].values()))
-    print('        k = 1.6, dashes taken off:', ' '.join(results['test3']['night'][0]['margin']))
-    for r in results['test3']['night']:
-        print(f"  {r['site']:10}", '  '.join(f'{pc(a)}/{100*b:.1f}%' for a, b in r['margin'].values()))
-    print('Test 4  fog caught (hours watched): simple rule | table 0.02 / 0.05 / 0.10')
-    for r in results['test4']:
-        f = lambda w: f"{pc(w['caught'])} ({pc(w['hours'])})"
-        print(f"  {r['site']:10} {f(r['simple'])} | {' / '.join(map(f, r['table'].values()))}  use {'table' if r['use_table'] else 'simple'}")
+    pc = lambda x: f'{100 * x:.0f}%'
+    R = results['rules']
+    print('Rules, daylight fog readings: unsafe share / traffic held / clear readings slowed')
+    print(' ' * 14, ''.join(f"{r['site']:>17}" for r in R))
+    for key in R[0]['rules']:
+        print(f'  {key:12}', ''.join(f"{pc(v['unsafe'])}/{pc(v['held'])}/{100 * v['slowed']:.1f}%".rjust(17) for v in (r['rules'][key] for r in R)))
+    for mins in R[0]['stale']:
+        print(f"  {mins + ' min old':12}", ''.join(pc(r['stale'][mins]).rjust(17) for r in R))
+    for key in ('fog', 'clear', 'watch_hours', 'halt_hours'):
+        print(f'  {key:12}', ''.join(f'{r[key]:.0f}'.rjust(17) for r in R))
+    for key in ('caught', 'near50', 'dark'):
+        print(f'  {key:12}', ''.join(pc(r[key]).rjust(17) for r in R))
+    print('  day + night ', ''.join(f"{pc(r['whole']['run'])} flat30 {pc(r['whole']['flat30'])}".rjust(17) for r in R))
+    print('If the crew sees k x the true distance, counts off by up to 2: unsafe / clear readings slowed')
+    for r in results['misreads']:
+        print(f"  {r['site']:10}", '  '.join(f'{w} {k}: {pc(a)}/{100 * b:.1f}%' for w in ('day', 'night') for k, (a, b) in r[w].items()))
+    print('Airport feed instead of a local reading, day and night: unsafe share')
+    for r in results['feeds']:
+        n = r['feeds'][0]
+        print(f"  {r['site']:10} local {pc(r['local'])} n={r['fog']}  nearest {n['from']} {n['km']} km {pc(n['unsafe'])} n={n['fog']}"
+              f"  best {pc(r['best'])}  median {pc(r['median'])}  worst {pc(r['worst'])}  not scored: {[(k['from'], k['fog']) for k in r['skipped']]}")
